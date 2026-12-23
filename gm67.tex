@@ -1,0 +1,927 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\snubv}{3^2.4.3.4}
+\newcommand{\halfv}{3^3.4^2}
+\newcommand{\prodt}{\operatorname{prod}}
+
+\newcommand{\tilesT}[1]{\foreach \a/\b/\c/\d/\k in {#1} {\draw[fill=white,line width=0.25pt,shift={({\a+0.8660254*\b+0.5*\c},{0.5*\b+0.8660254*\c+\d})},rotate=30*\k] (0,0)--(1,0)--(0.5,0.8660254)--cycle;}}
+\newcommand{\tilesS}[1]{\foreach \a/\b/\c/\d/\k in {#1} {\draw[fill=black!22,line width=0.25pt,shift={({\a+0.8660254*\b+0.5*\c},{0.5*\b+0.8660254*\c+\d})},rotate=30*\k] (0,0)--(1,0)--(1,1)--(0,1)--cycle;}}
+\newcommand{\tilesH}[1]{\foreach \a/\b/\c/\d/\k in {#1} {\draw[fill=black!45,line width=0.25pt,shift={({\a+0.8660254*\b+0.5*\c},{0.5*\b+0.8660254*\c+\d})},rotate=30*\k] (0,0)--(1,0)--(1.5,0.8660254)--(1,1.7320508)--(0,1.7320508)--(-0.5,0.8660254)--cycle;}}
+\newcommand{\period}[8]{\draw[->,line width=1pt] ({#1+0.8660254*#2+0.5*#3},{0.5*#2+0.8660254*#3+#4}) -- ++({#5+0.8660254*#6+0.5*#7},{0.5*#6+0.8660254*#7+#8});}
+
+\title{Regular-faced polyhedra that roll over a whole tiling of the plane: 85 of 87 open cases}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A convex polyhedron with regular faces rolls over its edges on an edge-to-edge tiling of the plane by regular polygons, each time onto a tile that its next face covers exactly. It is a plane roller if it can reach every tile. Baes et al.\ (FUN 2022) tested 129 polyhedra on 131 tilings and asked whether a tiling exists for the 87 that were plane rollers on none. We answer this for 85. Eleven are plane rollers on explicit periodic tilings: both hands of the snub cube and of the Johnson solids J45 and J46, and J18, J35, J36, J49, J55. One hand of the snub cube is a plane roller on infinitely many tilings. Seventy-four are plane rollers on no tiling, periodic or not. For the other two we prove restrictions: a tiling for J57 must have triangles, squares and a hexagon with corners of type $3.4^2.6$ and of type $3^2.6^2$ or $3^4.6$, and in a tiling for J23 every block of squares has a side of length at most 6 and is no single square. The proofs combine an edge colouring, combinatorial curvature, an index constant along the rolling, labels in a finite field, and computer searches.
+\end{abstract}
+
+\noindent\textbf{Keywords:} rolling polyhedra, Johnson solids, tilings by regular polygons, square-triangle tilings, combinatorial curvature.
+
+\noindent\textbf{MSC 2020:} 52C20 (primary); 52B10, 05B45 (secondary).
+
+\section{Introduction}
+
+Put a cube on a square of an infinite chessboard whose squares have the size of its faces, and tip it over an edge. It lands exactly on the neighbouring square, and by repeating this it can visit every square. A regular octahedron does the same on the tiling of the plane by equilateral triangles. For a solid with faces of several shapes one needs a tiling with several shapes, and the solid may roll over an edge only if the face that comes down has the shape of the tile that lies there. Which solids can visit all tiles of some tiling?
+
+We fix the terms. A \emph{tiling} in this paper is an edge-to-edge tiling of the plane by regular polygons with unit sides: two tiles are disjoint or share a vertex or a whole edge. A \emph{solid} is a convex polyhedron whose faces are regular polygons with unit sides. Examples are the Platonic and Archimedean solids, the prisms and antiprisms with square or triangular sides, and the 92 solids $J1,\dots,J92$ listed by Johnson \cite{Jo66}. A solid stands on a tile when one of its faces coincides with the tile. It \emph{rolls} over an edge of the tile by turning about this edge until the next face lies in the plane, and the roll is \emph{valid} if this face coincides with the neighbouring tile. A solid $P$ is a \emph{plane roller} on a tiling $T$ if from some starting position it can reach every tile of $T$ by valid rolls. A tiling is \emph{periodic} if it is invariant under two independent translations.
+
+Baes, E.~Demaine, M.~Demaine, Hartung, Langerman, O'Rourke, Uehara, Uno and Williams \cite{Ba22} studied 129 of these solids on 131 periodic tilings. Two mirror images of a chiral solid are counted separately. They found the plane rollers among these pairs, and listed in their Table~1 the 87 solids that are plane rollers on none of the 131 tilings. They write: ``It is left to determine, for the 87 polyhedra out of the 129 considered that did not generate a plane roller with the 131 considered tilings, if there exists a tiling on which they would be able to roll on the 2D plane.'' We settle 85 of these cases, 11 with the answer yes and 74 with the answer no.
+
+\subsection*{Results}
+
+A chiral solid and its mirror image are its two \emph{hands}; they are fixed by coordinates in Section~\ref{sec:prelim}. A vertex of a tiling has \emph{type} $a.b.c\dots$ if the tiles around it have $a,b,c,\dots$ sides in cyclic order.
+
+\begin{mainthm}\label{thm:A}
+Each of the following eleven solids is a plane roller on the periodic tiling named in Table~\ref{tab:rollers}: the snub cube, $J45$ and $J46$, each in both hands, and $J18$, $J35$, $J36$, $J49$ and $J55$. Neither of $J35$, $J36$ is a plane roller on the tiling given for the other.
+\end{mainthm}
+
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrll}
+solid & tiles & tri. & sq. & hex. & vert. & periods & figure\\\hline
+$J45$, $J46$ (both hands) & 17 & 12 & 5 & 0 & 11 & $1+2\zeta-\zeta^3$, $-1+2\zeta^2+2\zeta^3$ & \ref{fig:small}(a)\\
+snub cube, hand $H$ & 47 & 38 & 9 & 0 & 28 & $3+\zeta$, $-6+6\zeta^2+\zeta^3$ & \ref{fig:small}(b)\\
+$J55$ & 29 & 14 & 12 & 3 & 25 & $2+3\zeta-\zeta^2-3\zeta^3$, $2\zeta+2\zeta^2+2\zeta^3$ & \ref{fig:small}(c)\\
+$J49$ & 69 & 48 & 21 & 0 & 45 & $3+\zeta-3\zeta^2-4\zeta^3$, $3+4\zeta-\zeta^3$ & \ref{fig:small}(d)\\
+$J36$ & 87 & 56 & 31 & 0 & 59 & $-5-2\zeta+2\zeta^2+4\zeta^3$, $-2-2\zeta-2\zeta^2-3\zeta^3$ & \ref{fig:mid}(a)\\
+$J35$ & 132 & 78 & 54 & 0 & 93 & $2+\zeta+2\zeta^2+4\zeta^3$, $-8-3\zeta+2\zeta^2+7\zeta^3$ & \ref{fig:mid}(b)\\
+$J18$ & 347 & 192 & 135 & 20 & 271 & $-5\zeta-9\zeta^2-5\zeta^3$, $9+5\zeta-9\zeta^2-10\zeta^3$ & \ref{fig:big}
+\end{tabular}
+\caption{Tilings for Theorem~\ref{thm:A}: numbers of tiles, triangles, squares, hexagons and vertices in one period cell, and two generating periods, with $\zeta=e^{i\pi/6}$. For the snub cube the longer arrow in Figure~\ref{fig:small}(b) is the sum of the two periods listed. The mirror image of $H$ rolls over the mirror image of the tiling in Figure~\ref{fig:small}(b).}
+\label{tab:rollers}
+\end{table}
+
+For integers $a,b\ge1$ let $\prodt(a,b)$ be the tiling in which parallelograms of $2ab$ triangles, with sides $a$ and $b$, are separated by walls of squares one tile thick; Section~\ref{sec:family} gives coordinates, and Figure~\ref{fig:small}(b) shows $\prodt(3,6)$.
+
+\begin{mainthm}\label{thm:B}
+The hand $H$ of the snub cube is a plane roller on $\prodt(3,b)$ for every $b\ge6$, and its mirror image is one on $\prodt(b,3)$ for every $b\ge6$.
+\end{mainthm}
+
+\begin{mainthm}\label{thm:C}
+The $74$ solids marked ``none'' in Table~\ref{tab:all} are plane rollers on no edge-to-edge tiling of the plane by regular polygons, periodic or not.
+\end{mainthm}
+
+The two remaining solids are $J23$ and $J57$. A \emph{block of squares} of a tiling is a maximal set of squares connected through shared edges.
+
+\begin{mainthm}\label{thm:D}
+\begin{enumerate}
+\item[(a)] If $J57$ is a plane roller on a tiling $T$, periodic or not, then $T$ consists of triangles, squares and hexagons, all three, and contains a hexagon that has both a corner of type $3.4^2.6$ and a corner of type $3^2.6^2$ or $3^4.6$. Moreover, from every starting position from which it reaches all tiles it reaches some tile in at least two states.
+\item[(b)] If $J23$ is a plane roller on a tiling $T$, then $T$ consists of triangles and squares, no block of squares of $T$ is a single square, and every block of squares is a rectangle with a side of length at most $6$.
+\end{enumerate}
+\end{mainthm}
+
+Here a \emph{state} is a position of the solid on a tile, up to rotational symmetries of the solid. In particular $J57$ is a plane roller on no tiling with only one or two shapes of tiles.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{p{9.6cm}rll}
+solids & number & roller on & proof\\\hline
+snub cube$^*$, $J45^*$, $J46^*$, $J49$, $J55$ & 8 & Table \ref{tab:rollers} & Section \ref{sec:rollers}\\
+$J35$, $J36$ & 2 & Table \ref{tab:rollers} & Section \ref{sec:rollers}\\
+$J18$ & 1 & Table \ref{tab:rollers} & Section \ref{sec:rollers}\\\hline
+dodecahedron, truncated cube, truncated octahedron, truncated cuboctahedron, icosidodecahedron, truncated dodecahedron, truncated icosahedron, truncated icosidodecahedron, snub dodecahedron$^*$, $J2$, $J6$, $J25$, $J34$, $J48^*$, $J58$, $J59$, $J60$, $J61$, $J63$, $J64$, $n$-gonal prisms for $n=5,6,8,10,12$, $n$-gonal antiprisms for $n=5,8,10,12$ & 31 & none & Proposition \ref{prop:uniform}\\
+triangular prism, rhombicosidodecahedron, $J5$, $J7$, $J9$, $J21$, $J33$, $J42$, $J43$, $J52$, $J53$, $J76$, $J80$, $J81$, $J83$ & 15 & none & Proposition \ref{prop:rows}\\
+$J4$, $J32$, $J66$ to $J75$, $J77$, $J78$, $J79$, $J82$, $J91$, $J92$ & 18 & none & Proposition \ref{prop:seed}\\
+rhombicuboctahedron, $J19$, $J20$, $J38$, $J41$ & 5 & none & Theorems \ref{thm:rco}, \ref{thm:maps}\\
+$J40$ & 1 & none & Theorem \ref{thm:path}\\
+$J24$, $J47^*$ & 3 & none & Theorem \ref{thm:index}\\
+$J39$ & 1 & none & Theorem \ref{thm:gyro}\\\hline
+$J23$, $J57$ & 2 & open & Theorem \ref{thm:D}
+\end{tabular}
+\caption{The 87 solids of Table~1 of \cite{Ba22}. An asterisk marks a chiral solid that is counted with both hands.}
+\label{tab:all}
+\end{table}
+
+\subsection*{Relation to earlier work}
+
+The question and the 87 cases are from \cite{Ba22}; the master's thesis of Baes \cite{BaT} contains the underlying computations and names the restriction to periodic tilings as a limitation of the method. To our knowledge, the eleven solids of Theorem~\ref{thm:A} are the first plane rollers found among the 87 solids left open in \cite{Ba22}, and no polyhedron of Table~1 of \cite{Ba22} has been settled before, in either direction. Theorem~\ref{thm:A} claims the rolling, not the discovery of the tilings; some of them are catalogue tilings if the catalogue of \v{C}trn\'act and Kopczy\'nski \cite{CK} is complete, and those for $J18$, $J35$ and $J36$ are not among its tilings with at most $11$ orbits of vertices (Proposition~\ref{prop:catalogue}).
+
+That the edges of a tiling by triangles and squares fall into two classes of directions is known in the physics of square-triangle tilings \cite{IC24}, as are the four vertex types \cite{Ko24}. The transfer of a colouring from the solid to the board by rolling has a precedent for the cube in \cite{Bu07}. We combine such a two-class colouring of the edges with the shape of the tilings in which all triangles belong to one class. The bound of $4$ that we use in Section~\ref{sec:rco} on the number of triangular faces is due to Lyons and White \cite{LW20}; it also follows from the theorem of DeVos and Mohar on the total curvature of infinite graphs \cite[Corollary~1.4]{DM07}, applied to the dual graph. Our part there is the reduction to this bound. The set of points of the plane touched by the vertices of a freely rolling polyhedron is a different question, studied by Hegyv\'ari and Wintsche \cite{HW98} and by Moore and Pach \cite{MP26}.
+
+\subsection*{The idea of the proofs}
+
+Valid rolls join the states into an infinite graph. The solid is a plane roller if one connected component of this graph meets every tile. For a periodic tiling this is a finite question, which gives Theorem~\ref{thm:A}. For Theorem~\ref{thm:B} we show that seven rows of triangles can be inserted into the tiling without disturbing the rolling.
+
+The non-existence proofs have to deal with uncountably many tilings. There are six methods. First, for many solids all triangles that a component can meet have edges in the same three directions. Then the tiling consists of parallel rows of squares and rows of triangles, and the solid cannot cross these rows. Second, for some solids a finite search shows that a neighbourhood of a vertex $\snubv$ cannot be extended, and again only rows remain. Third, for the rhombicuboctahedron every triangle must be used and each block of squares is entered at its corners only. Counting corners shows that all but finitely many blocks are single squares. Far out the tiling is then the snub square tiling, where the solid runs along a line and misses most tiles. Fourth, for $J24$ and $J47$ the distance from the solid to the end of the block of squares in the direction of its top is constant during the rolling. This forces the path of the solid to wind round one tile region and to close. Fifth, for $J40$ (and again for $J20$ and $J41$) a component that meets every tile is essentially one infinite path, and a finite search shows that no neighbourhood of a vertex $\snubv$ far from its end allows this. Sixth, for $J39$ only a few shapes of blocks can have all their squares met. Arguments by hand for the long blocks and finite searches for the short ones leave only blocks of one and of two squares. These alternate like the squares of a chessboard, and the solid passes only diagonally from one block to the next, so it misses at least half of the blocks of two squares.
+
+The restriction for $J57$ comes from labels of the states in the field with nine elements, which change only when the solid rolls between a triangle and a hexagon. The one for $J23$ comes from the index used for $J24$.
+
+\subsection*{What is proved by hand and what is computed}
+
+Theorem~\ref{thm:D}, Theorem~\ref{thm:index} ($J24$ and $J47$), Proposition~\ref{prop:rows} and all reductions are proved by hand from the list of faces and their neighbours. Finite exact computations decide the following: that the solids of Theorem~\ref{thm:A} reach all tiles of a period cell with all needed translations; the base cases $6\le b\le24$ and two statements about one strip in Theorem~\ref{thm:B}; that the solids of Propositions~\ref{prop:uniform} and~\ref{prop:seed} are not plane rollers on certain uniform tilings, which is also contained in \cite{Ba22}; the list of possible blocks for $J39$ in Lemma~\ref{lem:words}; and that certain small patches of tiles cannot be extended, in Proposition~\ref{prop:seed} and Lemmas~\ref{lem:hexseed}, \ref{lem:pathsearch} and~\ref{lem:gyrosearch}. Proposition~\ref{prop:catalogue}, on the catalogue \cite{CK}, is computed as well. Section~\ref{sec:comp} describes these computations.
+
+\section{States, tiles and regions}\label{sec:prelim}
+
+\subsection{Solids and hands}
+
+Solids are named as in \cite{Ba22}, where $J1,\dots,J92$ is Johnson's numbering \cite{Jo66}. In $J40$ (elongated pentagonal orthocupolarotunda) each square of the cupola lies, across the belt of ten squares, opposite a triangle of the rotunda, and in $J41$ (the gyro form) opposite a pentagon. A \emph{cupola} has a top polygon whose sides carry squares, and triangles between the squares; in a \emph{rotunda} the belt side carries triangles and pentagons in turn.
+
+Let $t\approx1.839$ be the real root of $t^3=t^2+t+1$. Up to scaling, the hand $H$ of the snub cube has as vertices the even permutations of $(\pm1,\pm1/t,\pm t)$ with an odd number of plus signs and the odd permutations with an even number of plus signs. For $J45$, $J46$, $J47$ and $J48$ put $n=4$ for $J45$ and $n=5$ for the other three. Between two caps there is an antiprism whose upper $2n$-gon has the vertices $p_j$ at the angles $j\pi/n$ and whose lower $2n$-gon has the vertices $q_j$ at the angles $(j+\frac12)\pi/n$. The upper cap is a cupola for $J45$, $J46$, $J47$ and a rotunda for $J48$; the lower cap is a cupola for $J45$, $J46$ and a rotunda for $J47$, $J48$. The upper cap has its squares (for a rotunda its pentagons) on the edges $p_jp_{j+1}$ with $j$ even. In one hand the lower cap has its squares (pentagons) on the edges $q_jq_{j+1}$ with $j$ even, in the other hand on those with $j$ odd. The reflection that exchanges the angles $\theta$ and $\pi/n-\theta$ maps one to the other. Every statement below about one of these four solids, and about the snub dodecahedron, holds for both hands. If $P$ is a plane roller on $T$, then the mirror image of $P$ is one on the mirror image of $T$.
+
+\subsection{States}
+
+Let $P$ be a solid and $T$ a tiling. A \emph{placement} is a tile $\tau$ together with a face of $P$ that stands on it and the way it is placed. A \emph{state} is a placement up to rotations of $P$ onto itself. Such a rotation changes neither the tile nor the set of valid rolls, so valid rolls join states, and we obtain the \emph{rolling graph}. Rolls can be reversed. The solid $P$ is a plane roller on $T$ if and only if some connected component $C$ of the rolling graph \emph{meets every tile}, that is, contains a state on every tile of $T$. In this case every tile has the shape of a face of $P$. A face whose number of sides does not occur in $T$ is never used, and we call an edge of $P$ \emph{blocked} if the face beyond it is of this kind.
+
+We often describe a solid by kinds of faces. A \emph{dart} is a pair of a face and one of its edges. Suppose the darts of $P$ (or of a set of faces that is closed under rolling over the edges that are not blocked) are mapped to a finite set of \emph{classes} so that the class of a dart determines the number of sides of its face, the class of the next dart around the face, and, if the edge is not blocked, the class of the same edge in the neighbouring face. Then the valid rolls from a state, and the classes that arise, depend only on the class.
+
+\begin{lemma}\label{lem:maps}
+Let $T$ be a tiling, let $P$ and $Q$ be solids, and let $\kappa$ map the darts of the usable faces of $P$ to dart classes of $Q$ so that the size of the face, the next dart and the neighbour over each edge that can be used in $T$ are respected. Then a component of $P$ on $T$ meets only tiles that are met by one component of $Q$ on $T$. In particular, if $Q$ is not a plane roller on $T$, neither is $P$.
+\end{lemma}
+\begin{proof}
+Place $Q$ on the starting tile with a dart of the class of the image. Each valid roll of $P$ is answered by a valid roll of $Q$ over the same edge of the tiling, and the classes keep corresponding.
+\end{proof}
+
+\begin{lemma}\label{lem:cert}
+Let $T$ be periodic with period lattice $L$, let $s$ be a state, and suppose that valid sequences of rolls lead from $s$ to its translates $s+a_1,\dots,s+a_m$, where $a_1,\dots,a_m$ generate a subgroup $M$ of finite index in $L$. If the component of $s$ meets a tile of every class modulo $M$, it meets every tile.
+\end{lemma}
+\begin{proof}
+A valid sequence can be translated by periods and reversed. So the component is invariant under $M$.
+\end{proof}
+
+It is not enough that the component meets every class of tiles modulo $L$. On the snub square tiling, for example, $J35$ meets every class and only $7/9$ of the tiles.
+
+\subsection{Which tiles can occur}
+
+\begin{lemma}\label{lem:sizes}
+Let $T$ be a tiling with tiles of $3,4,5,6,8,10$ or $12$ sides.
+\begin{enumerate}
+\item[(i)] No tile of $T$ has $5$ or $10$ sides.
+\item[(ii)] If $T$ has an octagon, all vertices of $T$ have type $4.8.8$.
+\item[(iii)] If the set of tile sizes is contained in $\{3\}$, $\{4,6,8\}$, $\{4,12\}$, $\{3,8\}$ or $\{3,12\}$, then all vertices of $T$ have one and the same type, which is one of $3^6$, $4^4$, $6^3$, $4.8.8$, $3.12.12$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The angles of the seven polygons are $60$, $90$, $108$, $120$, $135$, $144$ and $150$ degrees. (i) Let $p$ pentagons and $q$ decagons meet at a vertex. All other angles are divisible by $5$, so $108p+144q\equiv3p+4q\equiv0$ modulo $5$, and $108p+144q\le360$. The only solutions are $(0,0)$ and $(2,1)$, and $(2,1)$ fills the vertex. So each corner of a pentagon lies at a vertex $5.5.10$, and around the pentagon the neighbours would be pentagons and decagons in turn. This is impossible for five edges. A decagon has only corners at such vertices, so it does not occur either. (ii) The angle sum shows that the number of octagons at a vertex is even, hence $2$ if it is not $0$, and the remaining $90$ degrees are one square. At a vertex $4.8.8$ every edge borders an octagon, so the vertex at its other end has type $4.8.8$ too. The edge graph of $T$ is connected. (iii) By (ii) let there be no octagon. With the sizes $4,6$ the types are $4^4$ and $6^3$, with $4,12$ only $4^4$, with $3,12$ the types are $3^6$ and $3.12.12$. The kinds of edges at $4^4$ and $6^3$ are different, and so are those at $3^6$ and $3.12.12$. So all vertices have one type.
+\end{proof}
+
+For each of the five types in (iii) there is exactly one tiling \cite[pp.~231--233]{GS77}. In general six species of vertices whose angles add up to $360$ degrees occur in no tiling \cite[p.~232]{GS77}. The lemma needs only the sizes of faces of solids and gives the short argument for them.
+
+\subsection{Tilings by triangles and squares}
+
+We say that $T$ consists of triangles and squares if it has no other tiles; one of the two shapes may be missing. Let $T$ be such a tiling. After a rotation all edges have directions that are multiples of $30$ degrees. We say that an edge has \emph{class} $0$ or $1$ according to the parity of this multiple. The three edges of a triangle have the same class, and adjacent edges of a square have different classes.
+
+A \emph{zone} is a maximal set of triangles connected through shared edges, a \emph{block} a maximal set of squares connected in this way. We use the same words for the union of the tiles, and \emph{region} for either. The following elementary description is probably folklore; we include a proof.
+
+\begin{proposition}\label{prop:regions}
+Let $T$ consist of triangles and squares.
+\begin{enumerate}
+\item[(i)] The types of vertices are among $3^6$, $4^4$, $\halfv$ and $\snubv$.
+\item[(ii)] Every block is a rectangle, possibly infinite. Every zone is a convex region of the triangular lattice with angles of $60$ and $120$ degrees at its corners, possibly infinite.
+\item[(iii)] Every side of a region is a whole side of the region on its other side. The ends of sides are exactly the vertices $\snubv$. At such a vertex there are, in cyclic order, a corner of $120$ degrees of a zone, a corner of a block, a corner of $60$ degrees of a zone, and a corner of a block.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) $60a+90b=360$ has the solutions $(6,0)$, $(3,2)$ and $(0,4)$, and $(3,2)$ allows two cyclic orders. (ii) Glue the tiles of a region along their shared edges only. This gives a connected flat surface $R$ with boundary and a map to the plane that is a local isometry. A vertex of $R$ is an inner point if it comes from $3^6$ or $4^4$. Otherwise its angle in $R$ is $180$ degrees at a vertex $\halfv$, and $90$ degrees (for a block) or $60$ or $120$ degrees (for a zone) at a vertex $\snubv$. So $R$ is complete and near every point isometric to a convex set. Two points of $R$ are joined by a shortest path, which is straight near each of its points, so it is mapped to a straight segment of the same length. Hence the map is injective and its image is convex. A convex region with right angles only is a rectangle. (iii) Inside a side the angle is $180$ degrees, so the vertices have type $\halfv$, and there the region on the other side has a straight angle as well. Consecutive tiles on the other side share an edge at such a vertex, so they belong to one region. At a vertex $\snubv$ all four regions have angles below $180$ degrees, in the stated order.
+\end{proof}
+
+The infinite rectangles are quadrants, half-strips, strips, half-planes and the plane. We call $T$ a \emph{row tiling} if it uses both shapes and parallel lines, called horizontal, cut the plane into rows of squares and rows of triangles.
+
+\begin{corollary}\label{cor:rows}
+A tiling by triangles and squares without a vertex $\snubv$ is $3^6$, $4^4$ or a row tiling.
+\end{corollary}
+\begin{proof}
+No region has a corner. So if both shapes occur, every region is a strip or a half-plane bounded by full lines, and all these lines are parallel.
+\end{proof}
+
+At a vertex $\snubv$ the single triangle and the two adjacent triangles have edges of different classes. So a tiling in which the edges of all triangles have one class is one of those in Corollary~\ref{cor:rows}.
+
+\section{The plane rollers}\label{sec:rollers}
+
+\subsection{Theorem \ref{thm:A}}
+
+We write points of the plane as $a+b\zeta+c\zeta^2+d\zeta^3$ with integers $a,b,c,d$ and $\zeta=e^{i\pi/6}$; note $\zeta^4=\zeta^2-1$. The numbers $1,\zeta,\zeta^2,\zeta^3$ are linearly independent over the rationals, so equality of vertices is decided exactly. Figures~\ref{fig:small}, \ref{fig:mid} and~\ref{fig:big} show one period cell of each tiling, drawn from these coordinates, and Table~\ref{tab:rollers} gives the periods. The tiling for $J45$ and $J46$ is $5$-uniform, that is, its symmetry group has five orbits of vertices, one of type $3^6$ and four of type $\snubv$. The $271$ vertices in the cell for $J18$ are $138$ of type $\snubv$, $120$ of type $3.4.6.4$, $12$ of type $\halfv$ and one of type $3^6$.
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{@{}cc@{}}
+\begin{tikzpicture}[scale=0.92]
+\tilesT{0/0/0/0/3,0/0/0/0/5,0/0/0/0/10,0/-2/0/1/11,0/-2/0/1/1,0/-1/0/0/8,0/-1/0/1/1,0/-1/0/1/3,1/0/-1/0/7,1/0/-1/0/9,1/0/0/1/4,0/-1/-1/0/10}
+\tilesS{0/0/0/0/0,0/0/0/0/7,0/-2/0/1/8,0/-2/0/2/1,0/0/0/1/2}
+\period{0}{-1}{-1}{0}{1}{2}{0}{-1}
+\period{0}{-1}{-1}{0}{-1}{0}{2}{2}
+\end{tikzpicture} &
+\begin{tikzpicture}[scale=0.8]
+\tilesT{0/0/0/0/0,0/0/0/0/2,-1/0/1/0/0,-1/0/1/0/2,-2/0/2/0/0,-2/0/2/0/2,-3/0/3/0/0,-3/0/3/0/2,-4/0/4/0/0,-4/0/4/0/2,-5/0/5/0/0,-5/0/5/0/2,1/0/0/0/0,1/0/0/0/2,0/0/1/0/0,0/0/1/0/2,-1/0/2/0/0,-1/0/2/0/2,-2/0/3/0/0,-2/0/3/0/2,-3/0/4/0/0,-3/0/4/0/2,-4/0/5/0/0,-4/0/5/0/2,2/0/0/0/0,2/0/0/0/2,1/0/1/0/0,1/0/1/0/2,0/0/2/0/0,0/0/2/0/2,-1/0/3/0/0,-1/0/3/0/2,-2/0/4/0/0,-2/0/4/0/2,-3/0/5/0/0,-3/0/5/0/2,-3/0/6/0/1,-3/1/6/0/3}
+\tilesS{-6/0/6/0/0,-5/0/6/0/0,-4/0/6/0/0,3/0/0/0/1,2/0/1/0/1,1/0/2/0/1,0/0/3/0/1,-1/0/4/0/1,-2/0/5/0/1}
+\period{0}{0}{0}{0}{3}{1}{0}{0}
+\period{0}{0}{0}{0}{-3}{1}{6}{1}
+\end{tikzpicture}\\
+(a) $J45$ and $J46$, 17 tiles & (b) snub cube, $\prodt(3,6)$, 47 tiles\\[8pt]
+\begin{tikzpicture}[scale=0.85]
+\tilesT{0/0/0/0/8,0/1/0/0/1,1/1/-1/0/11,0/2/0/0/10,0/2/0/0/0,1/2/-1/0/0,0/1/1/1/11,0/2/1/0/10,1/2/0/0/10,1/2/0/0/0,2/2/-1/0/9,2/2/-1/-2/6,1/2/1/0/1,2/2/0/0/11}
+\tilesS{0/0/0/0/5,0/0/0/0/10,0/1/0/0/10,0/1/0/1/11,0/1/0/1/2,1/2/-1/0/9,1/2/-1/-1/9,0/2/1/0/0,2/2/-1/0/11,0/2/1/1/0,1/2/1/0/10,1/3/1/0/10}
+\tilesH{0/0/0/0/1,1/1/-1/0/7,0/1/1/1/1}
+\period{0}{-1}{-1}{1}{2}{3}{-1}{-3}
+\period{0}{-1}{-1}{1}{0}{2}{2}{2}
+\end{tikzpicture} &
+\begin{tikzpicture}[scale=0.85]
+\tilesT{3/4/0/-1/0,3/4/0/-1/2,3/4/0/-1/7,1/0/0/0/0,1/0/0/0/2,2/0/0/0/9,2/0/0/0/11,2/0/0/-1/9,2/0/0/-1/11,2/0/0/-2/9,2/0/0/-2/11,2/1/0/-1/9,2/1/0/-1/11,2/1/0/-1/1,2/1/0/-2/9,2/1/0/-2/11,2/0/0/-3/6,2/0/0/-3/11,2/2/0/-1/0,2/1/0/-3/9,2/1/0/-3/11,5/4/-1/-4/4,5/4/-1/-4/6,2/1/0/-4/8,3/2/0/-1/9,3/2/0/-1/11,2/2/0/-4/10,3/2/0/-2/9,3/2/0/-2/11,2/1/-1/-4/8,2/1/-1/-4/10,3/2/0/-3/9,3/2/0/-3/11,3/1/-1/-4/8,3/2/0/-4/8,3/3/0/-1/9,3/3/0/-2/9,3/3/0/-2/11,3/2/-1/-4/10,3/3/0/-3/9,3/3/0/-3/11,4/2/-1/-4/8,1/1/1/0/10,3/4/0/-4/10,2/1/1/0/11,2/2/1/0/9,2/2/1/0/11,2/3/1/0/9}
+\tilesS{3/4/0/-1/4,3/4/0/-1/9,1/0/0/0/9,4/4/0/-2/6,1/0/0/-1/9,2/0/0/0/1,4/4/0/-3/6,1/0/0/-2/9,2/0/0/-3/8,2/2/0/-1/9,2/2/0/-1/2,2/2/0/-2/9,2/0/-1/-3/8,2/2/0/-3/9,2/1/0/-4/10,3/2/0/-1/1,3/1/-1/-4/10,3/2/0/-4/10,3/3/0/-4/10,4/2/-1/-4/10,4/3/-1/-4/10}
+\period{0}{0}{1}{0}{3}{1}{-3}{-4}
+\period{0}{0}{1}{0}{3}{4}{0}{-1}
+\end{tikzpicture}\\
+(c) $J55$, 29 tiles & (d) $J49$, 69 tiles
+\end{tabular}
+\caption{One period cell of the tilings for $J45$ and $J46$, the snub cube, $J55$ and $J49$. Squares are light grey, hexagons dark grey. The arrows are the periods.}
+\label{fig:small}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{@{}cc@{}}
+\begin{tikzpicture}[scale=0.63]
+\tilesT{0/0/0/0/0,0/0/1/0/6,1/0/0/0/9,1/0/0/-1/6,0/1/1/0/10,0/0/1/1/9,1/1/0/-1/3,-1/0/0/0/0,1/1/0/-2/3,0/0/0/-1/6,0/0/-1/-1/0,2/1/0/0/4,0/1/1/0/3,-1/0/1/0/6,3/2/-2/-4/0,3/2/-2/-5/3,-1/0/0/-1/6,-1/0/-1/-1/0,1/1/-1/-2/0,1/0/-1/-1/9,-1/-1/-1/-2/9,0/0/1/2/9,2/1/0/0/9,4/2/-1/-2/0,3/2/-1/-4/3,2/1/0/-1/9,2/1/0/-2/6,3/1/-2/-3/9,3/1/-2/-4/9,1/1/-1/-3/3,0/0/-1/-3/6,2/2/0/-1/3,-1/0/-1/-3/3,-1/-1/-1/-1/9,-1/-1/-1/-1/4,-2/-1/-1/-2/3,2/2/0/-2/3,4/2/0/-2/6,3/2/-1/-2/0,3/2/-1/-3/3,3/1/-1/-2/9,2/1/-1/-2/0,3/1/-1/-3/6,-1/0/-1/-2/3,1/0/-1/-2/9,1/0/-1/-3/6,2/1/-1/-3/6,0/0/-2/-3/0,2/1/-2/-5/10,2/0/-2/-4/9,3/2/0/-2/6,2/1/-2/-3/0,2/1/-2/-4/3,2/1/-2/-5/3,1/0/-2/-3/0,2/0/-2/-3/9}
+\tilesS{1/0/0/-1/3,1/1/0/0/4,0/0/0/-1/3,0/0/1/0/3,-1/0/0/-1/3,1/1/-1/-2/2,1/1/1/0/3,2/1/0/-1/3,5/2/-1/-3/3,4/2/-1/-4/3,2/1/0/-2/3,1/0/-1/-2/3,0/0/-2/-3/4,-1/-1/-1/-2/3,4/2/-1/-3/3,3/2/-2/-4/2,-1/0/-1/-1/4,0/0/-1/-2/3,1/0/-1/-3/3,2/1/-1/-3/3,3/1/-3/-5/4,3/2/-1/-2/4,3/1/-2/-4/3,3/1/-2/-5/3,0/0/-1/-3/3,3/1/-1/-3/3,1/0/-2/-4/3,3/2/0/-2/3,2/0/-2/-5/3,2/1/-2/-3/4,2/0/-2/-4/3}
+\period{5}{2}{-1}{-2}{-5}{-2}{2}{4}
+\period{5}{2}{-1}{-2}{-2}{-2}{-2}{-3}
+\end{tikzpicture} &
+\begin{tikzpicture}[scale=0.63]
+\tilesT{0/0/0/0/0,1/0/1/0/6,0/0/0/-1/3,1/0/0/0/0,0/-1/0/1/9,0/0/1/0/3,0/-1/1/1/6,1/0/0/-2/6,0/0/0/-2/3,0/-1/0/0/9,2/0/1/0/6,0/-1/1/2/9,-1/-1/0/1/0,1/0/-1/-2/0,2/0/0/-2/6,0/-1/0/-1/9,3/0/0/0/9,2/0/0/0/0,0/0/1/2/0,0/0/1/1/3,-1/-1/1/1/6,3/1/1/1/3,2/0/1/2/0,2/0/-1/-2/0,3/0/0/-2/6,3/0/0/-1/9,3/1/0/-2/3,3/0/1/0/6,3/0/1/1/9,1/0/1/2/0,1/0/2/2/6,0/-1/1/3/9,-2/-1/0/1/0,-2/-1/0/0/3,-1/-1/1/3/0,3/0/1/2/9,2/0/2/2/6,3/1/0/-3/3,3/1/0/-1/0,3/1/1/-1/3,0/0/2/3/3,3/1/1/0/3,0/0/2/2/3,0/-1/2/3/6,-2/-1/1/1/6,0/-1/2/5/9,-1/-1/2/3/6,6/2/-1/-4/0,5/2/-1/-6/3,3/0/-1/-2/9,3/1/-1/-3/0,4/1/1/-1/6,0/-1/2/4/9,5/1/-1/-5/9,7/2/0/-2/0,6/2/0/-4/6,5/2/-1/-4/0,5/2/-1/-5/3,5/1/-1/-4/9,5/1/1/1/9,3/1/-1/-4/3,4/1/0/-3/6,5/1/0/-1/9,4/1/0/-1/0,7/2/1/-2/6,5/1/-1/-3/9,5/1/1/-1/6,5/1/1/0/9,5/2/1/-1/3,4/1/-1/-3/0,5/1/0/-3/6,5/1/0/-2/9,5/2/0/-3/3,6/2/0/-2/0,5/2/0/-4/3,5/2/1/-2/3,5/2/0/-2/0,6/2/1/-2/6}
+\tilesS{0/0/0/-1/0,0/-1/0/1/11,0/0/0/-2/0,1/0/0/-1/0,0/0/1/0/0,1/0/0/-2/0,2/0/0/-1/0,1/0/1/0/0,0/0/1/1/0,-1/-1/0/0/0,-1/-1/1/1/0,3/0/1/2/1,2/0/0/-2/0,-1/-1/0/-1/0,2/0/1/0/0,1/0/1/1/0,-2/-1/0/0/0,-1/-1/1/2/0,-2/-1/1/1/0,3/1/1/1/0,1/0/2/2/0,3/0/0/0/11,0/0/2/3/0,2/0/1/1/0,0/-1/1/3/11,-2/-1/1/2/0,-3/-1/1/1/0,3/1/1/0/0,2/0/-1/-3/0,3/0/-1/-2/11,0/0/2/2/0,3/1/0/-2/0,-2/-2/0/1/1,5/2/-1/-5/0,3/1/1/-1/0,4/1/1/0/0,3/1/0/-3/0,4/1/0/-2/0,-1/-1/2/3/0,7/2/0/-3/0,6/2/0/-4/0,4/1/1/-1/0,3/1/-1/-4/0,4/1/0/-3/0,6/2/1/-2/0,6/2/0/-3/0,5/2/0/-4/0,5/1/-1/-3/11,4/1/-1/-5/0,5/2/1/-1/0,4/1/-1/-4/0,5/1/0/-1/11,5/2/1/-2/0,5/2/0/-3/0}
+\period{5}{1}{-1}{-6}{2}{1}{2}{4}
+\period{5}{1}{-1}{-6}{-8}{-3}{2}{7}
+\end{tikzpicture}\\
+(a) $J36$, 87 tiles & (b) $J35$, 132 tiles
+\end{tabular}
+\caption{One period cell of the tilings for $J36$ and $J35$.}
+\label{fig:mid}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[scale=0.83]
+\tilesT{9/4/-10/-11/1,9/4/-10/-10/2,9/4/-11/-11/0,9/4/-11/-11/2,9/4/-11/-12/3,9/4/-12/-12/0,9/4/-12/-13/3,9/4/-9/-10/1,9/3/-12/-11/2,9/3/-12/-12/1,9/3/-12/-12/3,9/3/-13/-13/1,9/3/-13/-13/3,9/8/-5/-8/0,9/8/-5/-9/3,9/2/-13/-12/1,9/7/-5/-7/2,9/7/-5/-8/1,9/7/-5/-8/3,9/7/-6/-9/1,9/7/-6/-9/3,9/7/-7/-9/0,9/6/-6/-8/1,9/6/-7/-8/2,9/6/-7/-9/1,9/6/-8/-9/0,9/6/-8/-9/2,9/6/-8/-10/3,9/6/-9/-10/0,9/6/-9/-11/3,9/5/-10/-11/0,9/5/-9/-11/1,9/5/-9/-11/3,9/5/-9/-10/1,9/5/-9/-10/3,9/5/-9/-9/2,10/4/-12/-12/2,10/4/-12/-13/1,10/9/-5/-9/3,10/8/-5/-9/1,10/8/-7/-10/3,10/8/-8/-10/0,10/7/-8/-9/2,10/7/-9/-11/0,10/6/-10/-11/0,10/6/-10/-11/2,10/6/-10/-12/3,10/6/-11/-12/0,10/6/-9/-10/2,10/6/-9/-11/1,10/5/-11/-11/2,10/5/-12/-13/0,11/4/-14/-14/1,2/-1/-6/-4/0,11/9/-6/-9/2,11/9/-6/-10/3,11/9/-7/-10/0,11/9/-7/-11/3,11/8/-10/-12/0,11/8/-7/-10/1,11/8/-8/-10/2,11/8/-8/-11/1,11/8/-9/-11/0,11/8/-9/-11/2,11/8/-9/-12/3,11/7/-10/-11/2,11/7/-11/-13/0,11/5/-13/-13/2,11/5/-13/-14/1,11/5/-13/-14/3,2/0/-5/-4/0,11/6/-11/-12/2,11/6/-11/-13/1,11/6/-12/-13/0,11/6/-12/-13/2,11/6/-12/-14/3,3/-1/-7/-5/2,3/-1/-7/-6/1,12/9/-9/-12/3,12/9/-9/-13/3,12/8/-10/-12/2,12/8/-10/-13/1,12/8/-11/-13/0,12/8/-11/-13/2,12/8/-11/-14/3,12/8/-9/-12/1,12/7/-12/-13/2,12/7/-12/-14/1,12/7/-12/-14/3,3/0/-6/-4/2,3/0/-7/-6/0,12/6/-12/-14/1,3/1/-5/-5/3,3/1/-6/-5/0,13/9/-11/-14/3,4/-1/-9/-7/1,4/-1/-9/-8/1,13/8/-11/-14/1,4/3/-4/-5/3,4/0/-8/-6/2,4/0/-8/-7/1,4/0/-8/-7/3,4/0/-9/-7/0,4/0/-9/-8/3,4/1/-5/-5/1,4/1/-6/-5/2,4/1/-6/-6/1,4/1/-7/-6/0,4/1/-7/-6/2,4/1/-7/-7/3,4/2/-4/-5/1,4/2/-4/-5/3,4/2/-5/-5/0,4/2/-5/-6/3,5/-1/-11/-9/1,5/4/-3/-5/3,5/4/-3/-4/0,5/4/-3/-4/2,5/4/-4/-5/0,5/4/-4/-6/3,5/3/-4/-5/1,5/3/-5/-5/2,5/3/-5/-6/1,5/3/-5/-6/3,5/0/-10/-8/2,5/0/-10/-9/1,5/0/-10/-9/3,5/0/-11/-9/0,5/0/-9/-8/1,5/1/-7/-7/1,5/1/-9/-8/3,5/1/-9/-9/3,5/2/-5/-6/1,5/2/-7/-7/3,6/4/-4/-5/2,6/4/-4/-6/1,6/4/-6/-7/3,6/0/-12/-9/2,6/5/-4/-6/0,6/1/-11/-10/3,6/1/-12/-10/0,6/1/-9/-8/1,6/1/-9/-9/1,6/2/-7/-7/1,6/2/-8/-7/0,6/2/-8/-7/2,6/2/-8/-8/3,6/2/-9/-8/0,6/2/-9/-9/3,6/3/-6/-7/1,6/3/-6/-7/3,6/3/-7/-7/0,7/4/-6/-7/1,7/4/-7/-7/0,7/4/-7/-7/2,7/4/-7/-8/3,7/4/-8/-8/0,7/5/-5/-6/2,7/5/-5/-7/1,7/5/-5/-7/3,7/5/-6/-7/0,7/1/-11/-10/1,7/1/-12/-10/2,7/1/-12/-11/1,7/6/-4/-6/0,7/6/-4/-6/2,7/6/-4/-7/3,7/2/-10/-10/3,7/2/-10/-9/0,7/2/-10/-9/2,7/2/-11/-10/0,7/2/-11/-11/3,7/2/-9/-8/2,7/2/-9/-9/1,7/3/-8/-7/2,7/3/-9/-9/0,8/5/-7/-7/2,8/5/-8/-9/0,8/6/-4/-7/1,8/6/-6/-8/3,8/6/-7/-8/0,8/2/-11/-10/2,8/2/-11/-11/1,8/7/-4/-7/3,8/3/-10/-9/2,8/3/-11/-11/0,8/4/-10/-10/0,8/4/-8/-8/2,8/4/-8/-9/1,8/4/-9/-10/3,8/4/-9/-9/0,8/4/-9/-9/2}
+\tilesS{9/4/-11/-12/0,9/4/-12/-12/2,9/4/-12/-13/0,9/4/-13/-13/2,9/4/-9/-9/1,9/3/-11/-11/1,9/3/-13/-12/2,9/8/-5/-8/2,9/8/-5/-9/0,9/8/-6/-9/2,9/2/-12/-11/1,9/7/-6/-8/2,9/7/-7/-9/2,9/6/-5/-7/1,9/6/-8/-10/0,9/6/-9/-10/2,9/6/-9/-11/0,9/5/-10/-11/2,9/5/-8/-9/1,10/4/-11/-11/1,10/4/-14/-14/0,10/3/-14/-13/1,10/8/-7/-10/0,10/8/-8/-10/2,10/8/-8/-11/0,10/7/-7/-9/1,10/7/-9/-11/2,10/6/-10/-12/0,10/6/-11/-12/2,10/6/-11/-13/0,10/6/-8/-9/1,10/5/-10/-11/1,10/5/-12/-13/2,11/4/-13/-13/1,2/-1/-6/-5/0,11/9/-7/-10/2,11/9/-7/-11/0,11/9/-8/-11/2,11/8/-10/-12/2,11/8/-10/-13/0,11/8/-6/-9/1,11/8/-9/-12/0,11/7/-11/-13/2,11/7/-9/-11/1,11/5/-12/-13/1,11/5/-14/-14/2,11/6/-10/-11/1,11/6/-12/-14/0,11/6/-13/-14/2,12/9/-10/-13/2,3/-1/-6/-4/1,12/9/-9/-12/0,12/9/-9/-13/0,12/8/-11/-14/0,12/8/-12/-14/2,12/8/-9/-11/1,12/7/-11/-13/1,3/0/-5/-4/1,3/0/-7/-6/2,12/6/-12/-13/1,3/1/-5/-5/0,3/1/-6/-5/2,3/1/-6/-6/0,13/9/-11/-14/0,4/-1/-8/-6/1,13/8/-11/-13/1,4/3/-4/-5/0,4/0/-7/-6/1,4/0/-9/-7/2,4/0/-9/-8/0,13/6/-13/-14/1,4/1/-7/-7/0,4/1/-8/-7/2,4/2/-4/-4/1,4/2/-5/-5/2,4/2/-5/-6/0,4/2/-6/-6/2,5/-1/-10/-8/1,5/4/-3/-5/0,5/4/-4/-5/2,5/4/-4/-6/0,5/4/-5/-6/2,14/8/-12/-14/1,5/0/-11/-9/2,5/0/-9/-7/1,5/1/-10/-9/2,5/1/-7/-6/1,5/1/-9/-8/0,5/1/-9/-9/0,5/2/-5/-5/1,5/2/-7/-7/0,6/-1/-12/-9/1,6/4/-6/-7/0,6/0/-11/-9/1,6/5/-4/-6/2,6/1/-11/-10/0,6/1/-12/-10/2,6/1/-12/-11/0,6/1/-8/-7/1,6/2/-6/-6/1,6/2/-8/-8/0,6/2/-9/-8/2,6/2/-9/-9/0,6/3/-6/-6/1,6/3/-7/-7/2,7/4/-5/-6/1,7/4/-7/-8/0,7/4/-8/-8/2,7/4/-8/-9/0,7/5/-4/-6/1,7/5/-6/-7/2,7/1/-10/-9/1,7/6/-4/-7/0,7/6/-5/-7/2,7/2/-10/-10/0,7/2/-11/-10/2,7/2/-11/-11/0,7/2/-12/-11/2,7/2/-8/-7/1,7/3/-7/-7/1,7/3/-9/-9/2,8/5/-6/-7/1,8/5/-8/-9/2,8/1/-13/-11/1,8/6/-6/-8/0,8/6/-7/-8/2,8/6/-7/-9/0,8/2/-10/-9/1,8/2/-13/-12/0,8/3/-11/-11/2,8/3/-9/-9/1,8/4/-10/-10/2,8/4/-10/-11/0,8/4/-7/-7/1,8/4/-9/-10/0}
+\tilesH{10/4/-14/-13/0,10/8/-7/-9/0,10/7/-8/-11/1,10/5/-11/-13/1,11/7/-10/-13/1,12/9/-9/-11/0,3/0/-6/-6/1,3/1/-5/-4/0,13/9/-11/-13/0,4/3/-4/-4/0,5/1/-9/-7/0,5/2/-7/-6/0,6/4/-6/-6/0,6/5/-3/-6/1,6/1/-11/-9/0,7/3/-8/-9/1,8/5/-7/-9/1,8/6/-6/-7/0,8/2/-13/-11/0,8/3/-10/-11/1}
+\period{5}{4}{-2}{-4}{0}{-5}{-9}{-5}
+\period{5}{4}{-2}{-4}{9}{5}{-9}{-10}
+\end{tikzpicture}
+\caption{One period cell of the tiling for $J18$, 347 tiles: 192 triangles, 135 squares and 20 hexagons.}
+\label{fig:big}
+\end{figure}
+
+\begin{proof}[Proof of Theorem \ref{thm:A}]
+Three things are checked for each pair, by computation.
+
+\emph{The tiling.} Modulo the periods, every directed edge of a tile occurs once, and its reverse once. At every vertex the twelve sectors of $30$ degrees are covered once each. The area of the tiles equals the area of the cell, an equation in $\mathbb{Q}(\sqrt3)$. So the tiles, glued along their edges, form a closed surface that covers the torus locally one to one, and by the area it covers it once. Hence the translates of the tiles form an edge-to-edge tiling of the plane.
+
+\emph{The solid.} The solid is built from coordinates of its vertices. Its faces, their cyclic order seen from outside and their neighbours are read off.
+
+\emph{The rolling.} A state on a tile rolls over an edge if the next face has as many sides as the neighbouring tile. Seen from above, the face on the ground appears with its cyclic order reversed; this fixes the hand. We explore the component of one state modulo the periods and record the translation with which each state is first reached. The closed walks give a subgroup $M$ of the period lattice $L$. In every case $M$ has finite index in $L$ and the component meets every tile modulo $M$. The assertion follows from Lemma~\ref{lem:cert}. Table~\ref{tab:rolling} lists the numbers.
+
+For the last sentence of the theorem, $J35$ on the tiling for $J36$ has only components whose translations have rank at most one. A component of $J36$ on the tiling for $J35$ meets at most $124$ of the $132$ classes of tiles.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{l*{8}{r}}
+ & $J45$ & $J46$ & snub cube & $J55$ & $J49$ & $J36$ & $J35$ & $J18$\\\hline
+placements modulo $L$ & 136 & 340 & 3768 & 204 & 484 & 1416 & 2760 & 3108\\
+index of $M$ in $L$ & 2 & 2 & 2 & 1 & 1 & 2 & 1 & 1
+\end{tabular}
+\caption{The component that meets every tile: number of placements modulo the period lattice $L$, and the index of the group $M$ of translations reached. The numbers for $J45$, $J46$ and the snub cube are the same for both hands.}
+\label{tab:rolling}
+\end{table}
+
+\subsection{The family for the snub cube}\label{sec:family}
+
+The tiling $\prodt(a,b)$ has the periods $a+\zeta$ and $b\zeta^4+\zeta^3$. Its period cell consists of the parallelogram with corner $0$ and sides $a$ and $b\zeta^4$, cut into $2ab$ triangles; of $a$ squares on its upper side, with edges $1$ and $\zeta^3$; of $b$ squares on its right side, with edges $\zeta$ and $\zeta^4$; and of two triangles that fill the rhombus with corner $a+b\zeta^4$ and sides $\zeta$, $\zeta^3$. It has $2ab+a+b+2$ tiles. The reflection that exchanges the directions $1$ and $\zeta^4$ takes $\prodt(a,b)$ to $\prodt(b,a)$.
+
+We number the rows of triangles of a parallelogram by $j=0,\dots,b-1$ in the direction $\zeta^4$. A square of a side wall has the number of the row that it touches; it touches the row of the same number in the next parallelogram. A \emph{strip} is a parallelogram with the walls on its left and right side.
+
+\begin{proof}[Proof of Theorem \ref{thm:B}]
+Let $a=3$. The rotation group of the snub cube acts simply transitively on the $24$ darts of the square faces, so a square tile has one state and a triangle tile has four. The following two statements about one strip are verified by a finite computation, in which only the rows named are used; they hold wherever the strip has these rows.
+\begin{enumerate}
+\item[(S1)] From each of the $24$ states on the six triangles of a row, the solid reaches a square of a side wall of the strip through rows at distance at most $2$, without leaving the strip.
+\item[(S2)] From a square of a side wall it reaches the square of the same wall seven rows further on, inside the strip and through the rows between them only.
+\end{enumerate}
+Use (S1), then (S2), then the reverse of the translated walk of (S1). So every state in row $j$ of a strip is connected with its translate by $7\zeta^4$ by a walk in the rows $j-2,\dots,j+9$ of the strip, if these rows exist.
+
+We show that if $b\ge11$ and $H$ is a plane roller on $T_b=\prodt(3,b)$, then it is one on $T_{b+7}$. Cut each strip of $T_b$ between the rows $1$ and $2$ and insert seven rows. The result is $T_{b+7}$. The rows $0$ and $1$ and everything below them keep their place, and the rows $j\ge2$ and everything above them move by $7\zeta^4$. Let $C$ be the component on $T_b$ that meets every tile, and move its states along. A roll that does not cross a cut is again a valid roll. A roll from row $1$ to row $2$ becomes a roll into the inserted row $2$; from the state reached there a walk in the rows $0,\dots,11$ leads to its translate by $7\zeta^4$, which is the moved image of the old end. These rows exist, as $T_{b+7}$ has the rows $0,\dots,b+6$. For a square of a wall (S2) alone gives this. So all moved states lie in one component $C'$ of $T_{b+7}$, and $C'$ meets every tile that was not inserted. An inserted tile lies in a row $2+r$ with $0\le r\le6$. Its translate by $7\zeta^4$ lies in row $9+r$ and is the moved image of a tile in row $2+r$ of $T_b$, so $C'$ meets it. A walk in the rows $r,\dots,r+11$ leads from there to the inserted tile, and $r+11\le17\le b+6$. So $C'$ meets every tile.
+
+For $6\le b\le24$ we verified by computation, as in the proof of Theorem~\ref{thm:A}, that $H$ is a plane roller on $\prodt(3,b)$. Since $11,\dots,17$ are among these values, the step from $b$ to $b+7$ covers all larger $b$. The statement about the mirror image follows by reflection.
+\end{proof}
+
+\section{Solids that force a uniform tiling or a row tiling}\label{sec:rows}
+
+\begin{proposition}\label{prop:uniform}
+The $31$ solids in the second group of Table~\ref{tab:all} are plane rollers on no tiling.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:sizes}(i) no pentagon or decagon can be used. The other face sizes of each of these solids form a subset of $\{3\}$, $\{4,6,8\}$, $\{4,12\}$, $\{3,8\}$ or $\{3,12\}$. By Lemma~\ref{lem:sizes}(iii) the tiling is one of the five uniform tilings named there. By Table~1 of \cite{Ba22} the solids are plane rollers on none of the eleven uniform tilings, and we recomputed this for these five.
+\end{proof}
+
+For the other solids of Theorem~\ref{thm:C} the usable sizes are $3$ and $4$, with $6$ for $J92$ and with $8$ for $J4$, $J19$, $J66$ and $J67$. We describe a face by its \emph{cycle}, the sizes of the neighbouring faces in cyclic order.
+
+\begin{proposition}\label{prop:rows}
+The triangular prism, the rhombicosidodecahedron, $J5$, $J7$, $J9$, $J21$, $J33$, $J42$, $J43$, $J52$, $J53$, $J76$, $J80$, $J81$ and $J83$ are plane rollers on no tiling.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:sizes} the tiling $T$ consists of triangles and squares. The square faces of these solids have the following cycles.
+\begin{enumerate}
+\item[(1)] $(3,5,3,5)$, $(3,5,10,5)$, $(3,5,3,10)$ or $(5,10,5,10)$ in the rhombicosidodecahedron, $J5$, $J33$, $J76$, $J80$, $J81$, $J83$.
+\item[(2)] $(3,5,3,5)$, $(3,5,4,5)$ or $(4,5,4,5)$ in $J52$ and $J53$, which are a pentagonal prism with a square pyramid on one and on two of its squares.
+\item[(3)] $(3,4,3,4)$ in the prism and $J7$, $(3,4,5,4)$ in $J9$ and $J43$, $(3,4,10,4)$ and $(4,5,4,10)$ in $J21$, $(3,4,3,4)$ and $(4,5,4,5)$ in $J42$. Here the squares form a belt, and each borders its neighbours in the belt over two opposite edges.
+\end{enumerate}
+\emph{All triangles of $T$ have one class.} In (1) and (2) all edges of a square that are not blocked belong to one opposite pair. So whenever the solid enters a square and leaves it again, it does so over parallel edges. In (3) call the edges of a square between belt squares vertical and the other two horizontal. Rolls between squares keep the two directions, and triangles are entered and left over horizontal edges of squares. Rolls between triangles keep the class of the edges. So in all three cases the edges of all triangle tiles that a component meets have one class. If $P$ is a plane roller on $T$, then $T$ is $3^6$, $4^4$ or a row tiling by Corollary~\ref{cor:rows}.
+
+\emph{The tilings $3^6$ and $4^4$.} On $3^6$ only triangles are used. The prism and the solids in which no two triangles share an edge do not move. In $J33$ the triangles of the cupola have the cycle $(3,4,4)$ and meet triangles of the rotunda with the cycle $(3,5,5)$, so a component has at most two tiles. In $J7$, $J9$, $J52$, $J53$ the triangles that share an edge with a triangle lie around the apex of a pyramid, and the solid turns round one vertex of $T$; it meets at most six tiles. On $4^4$ only squares are used. In (1) there is no move, in (2) at most four squares in a line are met, and in (3) the solid stays in one row or column.
+
+\emph{Row tilings.} In a row tiling a square has squares on its left and right, and a triangle has exactly one horizontal edge. In (1) the solid cannot roll from a square to a square. So from a square it can move only over the two horizontal edges, onto triangles. From such a triangle it could go on only over a slanted edge onto a triangle, which is possible only in $J33$, where the next triangle is a dead end. So a component that contains a square has at most five tiles.
+
+Let $P$ be the prism, $J21$, $J42$ or $J43$. No two triangles of $P$ share an edge. So a triangle tile is left only over its horizontal edge, by which it was entered, and no row of triangles is crossed. So a component that meets the squares on one side of such a row misses the triangles of the row whose horizontal edge lies on the other side.
+
+Let $P$ be $J52$ or $J53$. Around the apex of a pyramid the four triangles border, away from the apex, a square, a pentagon, a square and a pentagon. While $P$ stands on triangles it turns round a fixed vertex $v$ of $T$, and it can leave them only over an edge opposite $v$ onto a square, hence only over a horizontal edge. The only triangles at $v$ with a horizontal edge opposite $v$ are the one straight above and the one straight below $v$. They are three steps apart in the turn, so if one of them is met with a face bordering a square, the other is met with a face bordering a pentagon. So there is at most one exit from the triangles at $v$ onto a square. A chain of squares met by $P$ is straight and has at most four squares. So a component has at most $4+6+6$ tiles.
+
+Let $P$ be $J7$ or $J9$, that is, a triangular or pentagonal prism with a pyramid on one end. As before, $P$ turns round a vertex $v$ while it stands on triangles of the pyramid, and can enter and leave them only over the horizontal edges straight below and straight above $v$. Suppose it enters from a square below $v$ and leaves onto a square above $v$. On this square the pyramid lies below. Rolls to the left and right keep this. The face that comes down over the upper edge is the base of the prism: a pentagon for $J9$, which is blocked, and for $J7$ a triangle whose neighbours are squares only, which is a dead end in a row of triangles. The same holds downwards from the first square. If the horizontal edges of a square tile carry belt squares, the solid moves in one column of squares and meets no triangle. So a component lies in at most six consecutive rows: one row of dead ends, a row of squares, two rows of triangles around $v$, a row of squares, and one row of dead ends.
+\end{proof}
+
+\begin{proposition}\label{prop:seed}
+The solids $J4$, $J32$, $J66$ to $J75$, $J77$, $J78$, $J79$, $J82$, $J91$ and $J92$ are plane rollers on no tiling.
+\end{proposition}
+
+The proof uses a finite search, which rests on the following observation. The face on the ground and the direction of its first edge, a multiple of $30$ degrees, change during a roll by a rule that does not depend on the tiling. So these pairs form a finite graph that depends on $P$ only. We call its components \emph{labels}. All states of a component $C$ of the rolling graph have the same label.
+
+\begin{lemma}\label{lem:escape}
+Let $C$ meet every tile of $T$, and let $Q$ be a finite set of tiles of $T$. Then there is a label such that every tile of $Q$ has a state with this label from which rolls inside $Q$ lead to a valid roll onto a tile outside $Q$.
+\end{lemma}
+\begin{proof}
+Take the label of $C$ and a state of $C$ on the tile. If rolls inside $Q$ led to no valid roll out of $Q$, all of $C$ would lie on $Q$.
+\end{proof}
+
+\begin{lemma}\label{lem:distance}
+Two vertices of a tiling have distance at least $1$.
+\end{lemma}
+\begin{proof}
+An edge of a regular $n$-gon is seen from the other vertices of the $n$-gon under the angle $180/n\le60$ degrees. So the two angles opposite an edge, on its two sides, add up to at most $120$ degrees, and the tiling, cut into triangles by diagonals of its tiles, is a Delaunay triangulation. In it every vertex is joined to a nearest other vertex, since the disc with this segment as diameter contains no third vertex. The segment is an edge or a diagonal of a tile, and these have length at least $1$.
+\end{proof}
+
+\emph{The search.} We start from a \emph{seed}, a vertex with all its tiles or a single tile. We take the vertex nearest to the seed at which a free sector is left, and try every allowed shape in the corner next to a placed tile. A patch is discarded if two tiles overlap at a vertex, if a free sector is too small for every shape, if two vertices are closer than $1$, or if it violates Lemma~\ref{lem:escape}, where a roll onto a tile outside $Q$ counts as possible whenever the next face has a size that is allowed and fits the free sectors. If the search ends without a patch left, no tiling with a plane roller contains the seed.
+
+\begin{proof}[Proof of Proposition \ref{prop:seed}]
+\emph{$J91$.} The two squares have the cycle $(3,3,3,3)$ and the triangles $(4,5,5)$. A component has at most five tiles on any tiling.
+
+\emph{The other solids except $J92$.} Let $T$ consist of triangles and squares. The search from a seed $\snubv$ ends for each of these $16$ solids; Table~\ref{tab:nodes} gives the sizes of the search trees. So $T$ is $3^6$, $4^4$ or a row tiling. In none of these solids two triangles share an edge. So on $3^6$ the solid does not move, and in a row tiling it does not cross a row of triangles, as in the proof of Proposition~\ref{prop:rows}. If $T$ contains an octagon, which concerns $J4$, $J66$ and $J67$, then $T$ is $4.8.8$ by Lemma~\ref{lem:sizes}. On $4^4$ and $4.8.8$ none of the solids is a plane roller by Table~1 of \cite{Ba22}, and we recomputed this.
+
+\emph{$J92$.} Its faces of sizes $3$, $4$, $6$ are one hexagon with the cycle $(3,4,3,4,3,4)$, three squares with the cycle $(3,3,3,6)$ and thirteen triangles. Suppose $T$ has a hexagon. If $T$ has no triangle, it is $6^3$ by Lemma~\ref{lem:sizes}, and the hexagon has no hexagon as neighbour. If it has triangles, the search from a hexagon as seed ends, for the sizes $\{3,6\}$ and for $\{3,4,6\}$. So $T$ consists of triangles and squares. The search from the seed $\snubv$ ends as well, and $T$ is $3^6$, $4^4$ or a row tiling. No two squares of $J92$ share an edge, so there is no move on $4^4$. The triangles that border a triangle are three triangles $Y$ with two triangles $X,X'$ and the hexagon as neighbours, and the triangles $X,X'$, each with one square, one pentagon and one $Y$ as neighbours. So on triangles the solid makes at most two rolls in a row, along a chain $X,Y,X'$, and on $3^6$ a component has at most three tiles. In the solid the three triangles $X,Y,X'$ share a vertex, and the edges of $X$ and $X'$ at the squares lie opposite this vertex. So on $T$ these two edges have directions that differ by $120$ degrees. In a row tiling an edge between a triangle and a square is horizontal, so the solid cannot pass from a square to another square over triangles. A square has squares on its left and right, which are blocked. So a component with a square has at most $1+3+3$ tiles.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrr@{\qquad}lrr}
+solid & first & second & solid & first & second\\\hline
+$J4$ & 1594 & 1402 & $J77$ & 33509 & 22510\\
+$J32$, $J68$ to $J71$ & 1590 & 1466 & $J78$ & 71780 & 52233\\
+$J66$, $J67$ & 11899 & 8035 & $J82$ & 39187 & 25740\\
+$J72$ & 71980 & 52353 & $J92$, seed $\snubv$ & 1164787 & 960774\\
+$J73$ & 36893 & 23626 & $J92$, hexagon, $\{3,6\}$ & 14824 & 952\\
+$J74$ & 131032 & 81697 & $J92$, hexagon, $\{3,4,6\}$ & 2699603 & 181261\\
+$J75$, $J79$ & 55349 & 33107 & rhombicuboctahedron, seed $3^6$ & 7852 & 7382
+\end{tabular}
+\caption{Numbers of patches in the finite searches for Proposition~\ref{prop:seed} (seed $\snubv$ unless stated) and Lemma~\ref{lem:hexseed}, for two programs that share no code.}
+\label{tab:nodes}
+\end{table}
+
+\section{The rhombicuboctahedron and its relatives}\label{sec:rco}
+
+\begin{theorem}\label{thm:rco}
+The rhombicuboctahedron is a plane roller on no tiling.
+\end{theorem}
+
+The proof depends on one finite search, of the kind described in Section~\ref{sec:rows}.
+
+\begin{lemma}\label{lem:hexseed}
+If the rhombicuboctahedron is a plane roller on a tiling $T$ by triangles and squares, then $T$ has no vertex of type $3^6$.
+\end{lemma}
+\begin{proof}
+The search from the seed $3^6$ ends; see Table~\ref{tab:nodes}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:rco}]
+\emph{States.} The rotation group of the solid acts simply transitively on the $24$ darts of its triangles. So a triangle tile has only one state, and its three neighbouring faces are squares. A square face is of kind $A$, with four squares of kind $E$ as neighbours, or of kind $E$, with two opposite neighbours of kind $A$ and two opposite triangles. The tiling $T$ consists of triangles and squares. If $T=3^6$, there is no move. If $T=4^4$, every component contains a state $A$, since an $E$ can roll to its neighbours of kind $A$. If this state is on the square $(x,y)$, then the states $A$ of the component lie on $(x,y)+2\Z^2$ and its states $E$ on squares next to these, so it misses $(x+1,y+1)$. Let both shapes occur, and suppose that a component $C$ meets every tile. Then $C$ contains the state of every triangle, and every edge between a triangle and a square is crossed by $C$. By Lemma~\ref{lem:hexseed} there is no vertex $3^6$.
+
+\emph{Step 1. Zones are strips.} Every triangle has a square beside it, since otherwise its state has no move. So a triangle in a zone has at most two neighbours in the zone. Three consecutive triangles of a zone share a vertex, which has type $\halfv$, so a fourth one is attached at the other side. Hence a zone is a straight strip of width one with $s$ triangles, $1\le s\le\infty$. No zone is infinite in both directions: each of its triangles would have exactly one square beside it, so $C$ could not cross the strip, which separates the plane. So every zone has a triangle at an end, with at least two squares beside it.
+
+\emph{Step 2. Live edges.} We call a triangle \emph{live} if it has at least two squares beside it, and an edge between a triangle and a square live if the triangle is live. Let $e$ be a live edge between a square of the block $B$ and the triangle $\tau$, and let $e'$ be another edge of $\tau$ at a square. At the common vertex $v$ of $e$ and $e'$ the triangle $\tau$ lies between two squares. So $v$ has type $\snubv$, it is a corner of $B$, and $e$ is the one of the two sides of $B$ at $v$ that borders the single triangle at $v$. Hence $B$ has at most as many live edges as corners, so at most $4$.
+
+\emph{Step 3. Pieces.} A \emph{piece} of $B$ is a component of $C$ restricted to the squares of $B$. Every edge on the boundary of $B$ belongs to exactly one piece, the one that $C$ reaches over it. Every piece has a live edge, because otherwise $C$ would consist of this piece and triangles from which the only move leads back, and would miss the live triangles, which exist by Step 1. Since $C$ meets $B$, the block $B$ has a piece, hence a live edge and a corner.
+
+If $B$ is not a single square, it has at least three pieces. To see this, give a state $A$ on the square $(x,y)$ the parity class $(x,y)$ modulo $2$, and a state $E$ on $(x,y)$ the parity class $(x,y+1)$ if its neighbours of kind $A$ are above and below, and $(x+1,y)$ if they are left and right. A roll inside $B$ keeps the parity class. Let $(0,0)$ be a corner square of $B$, let $B$ lie in $x,y\ge0$, and let $(0,1)$ belong to $B$. The states reached over the left edges of $(0,0)$ and $(0,1)$ have the parity classes $(0,1)$ and $(0,0)$, and the state reached over the lower edge of $(0,0)$ has the parity class $(1,0)$. So there are three pieces.
+
+It follows that $3\le\text{number of pieces}\le\text{number of live edges}\le\text{number of corners}\le4$ if $B$ is not a single square. By Proposition~\ref{prop:regions} blocks are rectangles, so every block is finite, and every block that is not a single square has at least two pieces with exactly one live edge and none with more than two. A single square has two pieces, each with two opposite edges.
+
+\emph{Step 4. The graph $G$.} Let the nodes of $G$ be the live triangles and the pieces, and its edges the live edges. It arises from $C$ by contracting pieces and deleting the triangles with one move, so $G$ is connected. Pieces have degree $1$ or $2$. A live triangle has degree $2$, or degree $3$ if it is \emph{isolated}, that is, a zone by itself.
+
+\emph{Step 5. There are $N\le4$ isolated triangles.} All blocks are finite, so all zones are finite too, since an infinite zone has an infinite side. Take the regions as the faces of a new tessellation $T'$ of the plane, whose edges are the sides of the regions. By Proposition~\ref{prop:regions} its vertices are the vertices of type $\snubv$. They have degree $4$. Every face has four corners, except the isolated triangles, which have three. By a theorem of Lyons and White \cite[Corollary~6.2]{LW20}, in an infinite plane graph with all vertices and all faces of degree at most $4$, the number of vertices of degree $3$ plus the number of triangular faces is at most $4$.
+
+\emph{Step 6. At most three blocks are not single squares.} Let $S$ be a finite set of at least two nodes of degree $1$ in $G$. A finite subtree of $G$ that contains $S$ has at most $N$ nodes of degree $3$ and none of larger degree, so it has at most $N+2$ leaves, and the nodes of $S$ are among them. So $G$ has at most $N+2\le6$ nodes of degree $1$. By Step 3 every block that is not a single square contributes at least two.
+
+\emph{Step 7. The end.} A zone with at least three triangles has a side of length at least $2$, which is a side of a block that is not a single square. So outside some disc $D$ all faces of $T'$ are unit squares and unit rhombi made of two triangles. A rhombus determines the squares on its four sides, and at each of its corners the fourth face, again a unit rhombus. Any two rhombi of a snub square tiling in a half-plane are joined by a chain of rhombi with common corners that stays within a bounded distance of the half-plane. So in every half-plane far from $D$ the tiling agrees with a snub square tiling. Two half-planes with boundaries that are not parallel have an unbounded intersection, so there is one snub square tiling $T_0$ that agrees with $T$ in all these half-planes.
+
+In $T_0$ every triangle has two squares beside it, and a square is crossed straight, onto a triangle. So the component $K$ on $T_0$ of a state on a triangle is a cycle or a path without ends. There are finitely many states modulo the periods of $T_0$, so if $K$ is a path, a period takes a state of $K$ to another one and shifts $K$ along itself. In both cases $K$ stays within bounded distance of a straight line, so a translate of $K$ by a period of $T_0$ lies, with all tiles beside it, in one of the half-planes above. On $T$ this translate is a whole component of the rolling graph, since each of its states has both its moves on it. Its states on triangles belong to $C$, because a triangle has only one state. So $C$ is this translate, and it does not meet every tile. This is a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:maps}
+The solids $J19$, $J20$, $J38$ and $J41$ are plane rollers on no tiling.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:sizes} either $T$ consists of triangles and squares, or $T=4.8.8$, which matters for $J19$ only. On $4.8.8$ a square tile has four octagons beside it, while a square face of $J19$ has at most one octagon as neighbour. So a square tile is a dead end, and since $J19$ has one octagon, a component has at most five tiles.
+
+Let $T$ consist of triangles and squares. We map the faces to the kinds $A$, $E$ and triangle of the rhombicuboctahedron and apply Lemma~\ref{lem:maps}. $J19$ is the rhombicuboctahedron without one of its square cupolas, and the map is the inclusion. In $J20$, $J38$ and $J41$ a square of a cupola has the cycle pentagon, triangle, belt square, triangle. We send it to $E$, with the edges at the pentagon and at the belt going to edges at $A$. The belt has ten squares, alternately below a square and below a triangle of the upper cupola. A belt square below a square goes to $A$. Its neighbours are a cupola square above, two belt squares of the other sort on the sides, and below a cupola square ($J38$), a pentagon ($J41$) or the decagon ($J20$), where the last two are blocked. A belt square below a triangle goes to $E$. Its neighbours are a triangle above, two belt squares of the first sort on the sides, and below a triangle ($J38$, $J41$) or the decagon ($J20$). All triangles go to the triangle state; those of the cupolas have three squares as neighbours, and those of the rotunda of $J41$ at the belt have one belt square and two pentagons. So all neighbours over edges that are not blocked are respected. The other triangles of the rotunda have only pentagons as neighbours and allow no roll. The assertion follows from Theorem~\ref{thm:rco}.
+\end{proof}
+
+\section{\texorpdfstring{$J20$, $J40$ and $J41$ by paths}{J20, J40 and J41 by paths}}\label{sec:paths}
+
+The faces of $J40$ do not map to those of the rhombicuboctahedron, because its cupola squares lie opposite triangles. We use another argument, which covers $J20$ and $J41$ as well.
+
+\begin{theorem}\label{thm:path}
+The solids $J20$, $J40$ and $J41$ are plane rollers on no tiling.
+\end{theorem}
+
+We use the following kinds of faces, each with a direction \emph{up} towards the top pentagon of the cupola: the cupola squares $E$, the cupola triangles $F$, the belt squares $S_1$ below $E$ and $S_2$ below $F$. Up from $E$ is a pentagon, which is blocked. The sides of $E$ are $F,F$, the sides of $F$ are $E,E$, the sides of $S_1$ are $S_2,S_2$ and those of $S_2$ are $S_1,S_1$. Down from $S_1$ there is a rotunda triangle $R$ in $J40$, and the edge is blocked in $J20$ and $J41$. Down from $S_2$ there is $R$ in $J41$, and the edge is blocked in $J20$ and $J40$. From $R$ the only move leads back. The other rotunda triangles allow no roll.
+
+The tiling consists of triangles and squares by Lemma~\ref{lem:sizes}. On $3^6$ there is no move, and on $4^4$ a component lies in two adjacent rows. So let both shapes occur. A \emph{belt} is a maximal set of states $S_1,S_2$ joined by rolls to the side. It fills a full row or column of a block. We call a state $E$ or $F$ \emph{live} if it has a roll to the side.
+
+\begin{lemma}\label{lem:belt}
+From a belt at most two rolls lead up to live states, one from its first and one from its last square. If all three rolls of a live $E$ or $F$ are possible, it stands over a belt with one square, and this belt with its state $R$, if any, has at most two states.
+\end{lemma}
+\begin{proof}
+If the row of the belt is not the last row of the block in the direction up, the squares $S_1$ roll up onto squares with $E$. Such a square has a triangle on its left or right only in the first or last column. If it is the last row, the squares $S_2$ roll up onto triangles with $F$. The triangle has an edge on a side of its zone, and it can have a square on its left or right only at the first or last edge of this side. This proves the first claim. An $E$ with triangles on both sides lies in a block of width one across the direction up. If a $F$ with squares on both sides stands over a square, both ends of its lower edge are corners of the zone, so this side has length one. In both cases the belt has one square.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:path}, reduction to a finite search]
+Suppose a component $C$ meets every tile. Contract every belt to a node, and delete from $C$ the states with one move and the belts with one square that stand under a live $E$ or $F$ with three rolls. By Lemma~\ref{lem:belt} the rest is a connected graph $M$ with all degrees at most $2$, a path or a cycle. A part of $M$ without $F$ has at most the form $E$, belt, $E$. If $M$ had only finitely many states $F$, then $C$ would lie in finitely many rows of blocks and the tiles beside them, and would not meet every tile. So $M$ is an infinite path with at most one end, and it contains infinitely many states $F$.
+
+A state $F$ inside $M$ uses two of its rolls. If it uses both sides, the triangle has squares on both sides, and its apex is a corner of $60$ degrees of the zone. If it uses one side and the roll down, the same holds for its lower vertex on this side. So one vertex of the triangle has type $\snubv$. As a tile carries finitely many states, there are such vertices outside every disc.
+
+Let $r>0$, and choose such a vertex $v$ so far from the end of $M$, if there is one and it is not an infinite belt, that no tile within distance $r$ of $v$ carries a state of the end or of the states deleted next to it. Let $Q$ be a finite set of tiles within distance $r$ of $v$. Every tile of $Q$ carries a state of $C$. The component of this state under rolls inside $Q$ either contains a state of $M$; then $M$ leaves $Q$ in two directions, so there are at least two valid rolls out of $Q$. Or it consists of deleted states only. Then it has at most two states: a state with one move, or the state on the square of a deleted belt, with its state $R$ if that lies on $Q$. So at least two rolls lead out of $Q$, or exactly one does and the component has at most two states. If the end of $M$ is a belt that is infinite in one direction, the first case still holds, with one roll along the belt and one along $M$ in the other direction. The theorem now follows from Lemma~\ref{lem:pathsearch}.
+\end{proof}
+
+\begin{lemma}\label{lem:pathsearch}
+For $J20$, $J40$ and $J41$ there is a number $r$ such that every tiling by triangles and squares and every vertex $v$ of type $\snubv$ in it have the following property. Within distance $r$ of $v$ there are a finite set $Q$ of tiles and a tile of $Q$ on which every state has, under rolls inside $Q$, a component with no roll out of $Q$, or with exactly one roll out of $Q$ and more than two states.
+\end{lemma}
+\begin{proof}
+This is a finite computation. Starting from $v$ we complete the vertices in the order of their distance from $v$ in all possible ways, and discard a patch as soon as it has a tile as in the statement. All branches end. The search trees have $108$, $905$ and $689$ patches for $J20$, $J40$ and $J41$. With the weaker rule that allows up to five states in a component with one roll out, the trees have $1806$, $5644$ and $3495$ patches, and in a second program that shares no code with the first $4353$, $15476$ and $9670$; all branches end there too.
+\end{proof}
+
+\section{\texorpdfstring{$J24$ and $J47$ by an index}{J24 and J47 by an index}}\label{sec:index}
+
+\begin{theorem}\label{thm:index}
+The solids $J24$ and $J47$, the latter in both hands, are plane rollers on no tiling.
+\end{theorem}
+
+$J24$ is a pentagonal cupola on a decagonal antiprism, and $J47$ has in addition a pentagonal rotunda on the other side of the antiprism. The kinds of faces in use are the following, with \emph{up} as the direction towards the top pentagon of the cupola.
+\begin{center}\small
+\begin{tabular}{llll}
+kind & up & left and right & down\\\hline
+$E$, cupola square & blocked & $F$, $F$ & $D$\\
+$F$, cupola triangle & a vertex & $E$, $E$ & $D'$\\
+$D$, antiprism triangle below $E$ & $E$ & $U$, $U$ & a vertex\\
+$D'$, antiprism triangle below $F$ & $F$ & $U$, $U$ & a vertex\\
+$U$, the other antiprism triangles & a vertex & $D$, $D'$ & blocked, or $R$ in $J47$
+\end{tabular}
+\end{center}
+Here $R$ is a rotunda triangle, whose other two edges are blocked. In $J24$ all $U$ are blocked below; in $J47$ half of them are, by a pentagon. A state is given by its tile, its kind and the direction up. The proof treats $R$ only as a state from which the one move leads back, so it is the same for $J24$ and for the two hands of $J47$.
+
+By Lemma~\ref{lem:sizes} the tiling $T$ consists of triangles and squares. On $4^4$ no roll is possible from $E$. On $3^6$ a component lies in at most three adjacent rows. So let both shapes occur, and use zones and blocks as in Proposition~\ref{prop:regions}. We use $\tau$ for triangle tiles, and write $Z$ for zones and $B$ for blocks.
+
+\subsection{Belts and the index}
+
+The rolls to the side $D,U,D',U,D,\dots$ run along a row of triangles of a zone $Z$, and all of them are possible inside the row. So such states fill a full row of $Z$. We call this a \emph{belt}. The triangles of the row with an edge on its upper line $\ell$ carry $D$ and $D'$ in turn, the others carry $U$. Let $l$ be the number of edges on $\ell$, numbered $1,2,\dots$ from left to right.
+\begin{enumerate}
+\item[(B1)] If $\ell$ runs inside $Z$, each $D'$ can roll up, to $F$, and no $D$ can.
+\item[(B2)] If $\ell$ is a side of $Z$, each $D$ can roll up, to $E$, and no $D'$ can.
+\end{enumerate}
+A state $F$ is \emph{live} if a square lies on its left or right, a state $E$ is live if a triangle does. A state $F$ or $E$ that is not live has at most the move down.
+\begin{enumerate}
+\item[(B3)] A belt has at most two moves to live states, over the edges $1$ and $l$.
+\end{enumerate}
+In case (B1) the triangle over edge $j$ has a square on its left only if its left edge lies on the boundary of the convex region $Z$, and then the lower end of this edge is an end of $\ell$, so $j=1$. In case (B2) the square over edge $j$ has a triangle on its left only if $j=1$, because $\ell$ is a whole side of the block.
+
+\emph{Index.} The index of a state $E$ is the number of squares from its tile, inclusive, to the end of the block in the direction up. For a live state $F$ on $\tau$ let $e$ be a side edge of $\tau$ at a square, and let $s$ be the side of $Z$ that contains $e$. The index of $F$ is the number of edges of $s$ from $e$, inclusive, to the end of $s$ in the direction of the apex of $\tau$. If both side edges of $\tau$ border squares, the apex is a corner of $Z$ and both choices give $1$. The value $\infty$ is allowed.
+
+\begin{lemma}\label{lem:indexconst}
+Let $C$ be a component with a live state. All states $E$ and all live states $F$ of $C$ have the same index $t$.
+\end{lemma}
+\begin{proof}
+(a) Let $F$ and $E$ be joined by a roll to the side over an edge $e$. The side $s$ of $Z$ that contains $e$ is a whole side of the block, and the direction up of $E$ is the direction along $s$ towards the apex of $F$. So the indices agree. (b) Let two live states $F$ stand over the edges $1$ and $l$ of one belt, as in (B1). The left edge of the first lies on a side $s_1$ of $Z$ that goes up to the right, the right edge of the second on a side $s_2$ that goes up to the left. At the upper end of $s_1$ the boundary of $Z$ turns by $60$ or $120$ degrees and goes on horizontally or downwards. So the upper end of $s_1$ is a highest point of $Z$, and the same holds for $s_2$. Neither side can be infinite, because they approach each other. The two triangles lie in the same row, so the indices agree and are finite. (c) All states $E$ over one belt, as in (B2), lie in one row of one block, so they have the same index, live or not. Every belt of $C$ has a move to a live state, since otherwise $C$ would consist of this belt and states with one move and would have no live state. A state $E$ that is not live stands over a belt. So (a), (b) and (c) connect all states in question.
+\end{proof}
+
+\begin{lemma}\label{lem:degrees}
+Let $K$ be the graph whose nodes are the belts and the live states $E$ and $F$ of a component, joined by the possible rolls. A node of degree $3$ has a neighbour that is a belt of degree $1$ with $l=1$. If all these belts, called \emph{stubs}, are deleted, all degrees are at most $2$.
+\end{lemma}
+\begin{proof}
+Belts have degree at most $2$ by (B3). If a live $F$ has squares on both sides, both its side edges lie on the boundary of $Z$, so the row below it, if there is one, has $l=1$ on its upper line. If a live $E$ has triangles on both sides, its block has width one across the direction up, and if it can roll down, it stands over a side of length one. In both cases the belt below has only this one live neighbour.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:index}}
+
+Suppose a component $C$ meets every tile. If $C$ has no live state, or if $K$ is finite, then $C$ lies in finitely many rows of triangles, the tiles beside them, and finitely many other tiles, and does not meet every tile. So the graph $K$ without stubs is an infinite path $M$ with at most one end. Let $t$ be the index from Lemma~\ref{lem:indexconst}.
+
+A square with four squares beside it allows no roll from any $E$, so it is not met by $C$. Hence every block has the size $p\times q$ with $p\le q\le\infty$ and $p\le2$.
+
+\emph{Step 1: $t$ is finite.} Let $t=\infty$. By (b) in the proof of Lemma~\ref{lem:indexconst} no belt has two live neighbours $F$. If a belt has two live neighbours $E$, they stand over the edges $1$ and $l$ of a side of a block that is infinite in the direction up, and $l$ is odd, since $D$ stands over every second edge. As $l\le2$, we get $l=1$, and there is only one such $E$. So every belt in $M$ is an end of $M$. A live $F$ with squares on both sides has index $1$, so every $F$ in $M$ has at most one neighbour $E$, and $M$ contains at most a belt, $F$, $E$, $F$, a belt. But $M$ is infinite.
+
+\emph{Step 2: the blocks.} Every square is met by $C$ in a state $E$, which has index $t$. This state has a triangle on its left or right, or it stands over a belt of $C$, and then $t$ is the full length of the block in the direction up. A belt that is not a stub and has exactly one live neighbour is an end of $M$, so $C$ contains at most one such belt.
+
+Consider a block of size $p\times q$, $p\le q$. It has an end in its long direction, since otherwise up would be across, and the state would have squares on its left and right and stand over a belt without a live neighbour. Number the squares along the long side by $y=1,\dots,q$ from an end. If up is along the long side, a state stands at $y=t$ or, for finite $q$, at $y=q+1-t$. If up is across, then $t\le p$, and either $y\in\{1,q\}$, or $t=p$ and the state stands over a belt along the long side that carries $D$ over the $y$ of one parity. As this belt has a live neighbour, over $1$ or $q$, either $y$ is odd or $q$ is even.
+
+Let $t\ge3$. Then $t>p$, and $y=1$ is met only if $q=t$. But then $y=2$ is not met. So there is no block, a contradiction.
+
+Let $t=1$. If $p=2$, then $y=2$ is met only if $q=2$. If $p=1$ and $q\ge3$, then $y=2$ is met only over a belt along the long side, and $q$ is even. The same holds for $y=3$, with another belt. Each of the two belts has exactly one live neighbour, a contradiction. So all blocks have size $1\times1$, $1\times2$ or $2\times2$. An infinite zone has an infinite side, which would be a side of a block. So all zones are finite as well.
+
+Let $t=2$, and consider a block with a side of odd length. If $p=1$, then $y=1$ is met only if $q=2$. If $p=2$ and $q$ is odd, then $y=4$ is not met for $q\ge7$. So the block has size $1\times2$, $2\times3$ or $2\times5$.
+
+\emph{Step 3: the path winds.} Follow $M$ in a direction in which it is infinite. We describe the case in which it goes to the right, seen with up as above; the other case is its mirror image. The path passes alternately through zones $Z_1,Z_2,\dots$ and blocks $B_1,B_2,\dots$. It enters $Z_i$ at the state $F$ over the first edge of a line and leaves it at the state $F$ over the last edge of the same line, through the belt below them, or both are the same state $F$. It enters $B_i$ at a state $E$ with a triangle on its left and leaves it at a state $E$ with a triangle on its right. Either $B_i$ has width one across the direction up and both are the same $E$, or $M$ goes down from the first $E$ into a belt and up into the last square of the same row. In the second case $B_i$ has size $b\times t$, where $b\ge3$ is the number of edges over the belt, which is odd. At every passage between a zone and a block the direction up turns by $30$ degrees to the left.
+
+Let $a_i\ge0$ be the length of the top side $A_i$ of $Z_i$ with respect to the direction up of $M$ there, with $a_i=0$ if the top is a corner of $60$ degrees. Let $W_i$ be the top side of $B_i$ and $b_i$ its length, so $b_i=1$ or $b_i\ge3$ is odd. The side of $Z_i$ on which $M$ leaves ends at the right end of $A_i$, and it is a side of $B_i$. So the segments $A_1,W_1,A_2,W_2,\dots$ form a connected polygonal line that turns to the left by $30$ degrees at each vertex, and by $60$ degrees where some $a_i=0$. The line of $Z_i$ under the two states $F$ has length $a_i+t$, and $D'$ stands under its first and its last edge. So $a_i+t$ is odd.
+
+If $a_i>0$, let $S_i$ be the block beyond $A_i$. Let $V_i$ be the zone beyond $W_i$. At the common end of $A_i$ and $W_i$ with $a_i>0$ the zone $Z_i$ has an angle of $120$ degrees, so $V_i$ has $60$ degrees, and the same holds at the common end of $W_i$ and $A_{i+1}$ if $a_{i+1}>0$. If $a_i=0$, then $Z_i$ has $60$ degrees, $V_{i-1}=V_i$, and this zone has an angle of $120$ degrees there.
+
+\emph{Case $t=2$.} All $a_i$ are odd, so positive. The block $S_i$ has an odd side $a_i$, so by Step 2 its other side is $2$. The zone $V_i$ has angles of $60$ degrees at both ends of $W_i$, and its next sides there have length $2$, as sides of $S_i$ and $S_{i+1}$. So $b_i\ge2$, hence $b_i\ge3$, and the side of $V_i$ opposite $W_i$ has length $b_i-2$, which is odd. The sides of $S_i$ opposite $A_i$ and the sides of $V_i$ opposite $W_i$ form again a polygonal line of the same kind with the odd lengths $a_i$ and $b_i-2$, where now zones lie beyond the sides of length $a_i$ and blocks beyond those of length $b_i-2$. The same argument with the roles exchanged gives $a_i\ge3$ and a further line with the lengths $a_i-2$ and $b_i-2$. All lengths are at most $5$, and far from the end of $M$ the step can be repeated as often as we like. This is a contradiction.
+
+\emph{Case $t=1$.} Now $a_i$ is even, and it is $0$ or the side of a block of size $1\times2$ or $2\times2$. So $a_i\in\{0,2\}$. A value $b_i\ge3$ would need a block of size $b_i\times1$, so $b_i=1$ for all $i$.
+
+Suppose first that $a_i=0$ for all large $i$. Then the $W_i$ are consecutive sides of one finite zone. After one turn around it $M$ comes back to the same block with the same direction up, that is, to the same state. This is impossible for an infinite path. So $a_i=2$ for infinitely many $i$. Between two consecutive ones of these there is a run of $k\ge1$ segments $W$, which are consecutive unit sides of one zone $V$, with angles of $60$ degrees at both ends of the run and $120$ degrees between them. If the ends of the run are different corners of $V$, the exterior angles give $2\cdot120+60(k-1)\le360$, so $k\le3$. If they are the same corner, $V$ is a pentagon with unit sides and the angles $60,120,120,120,120$, which does not close.
+
+Let $k=3$ for some run. Then $V$ is a trapezoid with the sides $1,1,1,2$. Its long side is a whole side of the block $S$ at the beginning of the run and also of the block at the end of the run. So both are the same block, of size $2\times2$, and the segments $A$ before and after the run are opposite sides of it. The next run starts at a corner of $60$ degrees of a zone $V'$ which has the fourth side of $S$, of length $2$, as its other side there. For $k=1$ the zone has the side $1$ between two angles of $60$ degrees, so its other sides have length $1$; for $k=2$ it is a unit rhombus. So the next run has $k=3$ again, $V'$ is the same kind of trapezoid, and after it the line returns to its beginning. Then $M$ is a cycle, a contradiction.
+
+So every run has $k=1$, where $V$ is a unit triangle, or $k=2$, where $V$ is a unit rhombus. Hence all $S_i$ with $a_i=2$ have size $2\times1$. Consider the corner of $V$ opposite the run. The angles of $V$ and of the two blocks there are $60+90+90$ degrees for $k=1$ and $120+90+90$ for $k=2$. The rest is one corner of a zone. So the sides of consecutive $S_i$ opposite $A_i$ are consecutive sides of one finite zone. After one turn around this zone the same $S_i$ comes again, with the same side $A_i$, the same $Z_i$ and the same direction up. So $M$ meets the same state again. This contradiction proves Theorem~\ref{thm:index}.\qed
+
+\section{\texorpdfstring{$J39$ by its blocks}{J39 by its blocks}}\label{sec:gyro}
+
+\begin{theorem}\label{thm:gyro}
+$J39$ is a plane roller on no tiling.
+\end{theorem}
+
+$J39$ (elongated pentagonal gyrobicupola) is a belt of ten squares between two pentagonal cupolas, where across the belt a square of one cupola lies opposite a triangle of the other. The kinds of faces are $E$ (cupola square; up blocked, sides $F,F$, down $S$), $F$ (cupola triangle; sides $E,E$, down $S$) and $S$ (belt square; sides $S,S$; of the edges up and down one leads to $E$ and the other to $F$, and in neighbouring belt squares these are exchanged). The group of rotations of $J39$ has order $10$ and acts simply transitively on the ten faces of each kind. So a state is given by a tile, a kind and a direction. $J39$ also has symmetries that reverse the orientation. So if it is a plane roller on a tiling, it is one on the mirror image of the tiling.
+
+In this section $C$ is a component of $J39$ that meets every tile of a tiling $T$; we derive a contradiction. By Lemma~\ref{lem:sizes} the tiling consists of triangles and squares. No two triangles of $J39$ share an edge, so on $3^6$ there is no move. On $4^4$ a component is one row or column of states $S$ with states $E$ beside it. So both shapes occur.
+
+\subsection{Zones, live edges and pieces}
+
+\emph{Zones.} From a state $F$ all moves lead to squares, and $C$ meets every triangle. So every triangle has a square beside it. Suppose that a zone contains a vertex of type $3^6$. Each of the six triangles at this vertex has two triangles beside it, so its third side lies at a square, and the zone consists of these six triangles. We call it a \emph{hexagonal zone}. In any other zone three consecutive triangles share a vertex of type $\halfv$, so a fourth one is attached at the other side, and the zone is a straight strip of width one with $s$ triangles, $1\le s\le\infty$. So a zone with a side of length at least $2$ is a strip, and this side is one of its two long sides. If a strip with at least two triangles ends, its end is a side of length one, with angles of $60$ and $120$ degrees.
+
+\emph{Live edges.} We call an edge between a square of a block $B$ and a triangle \emph{live} if the triangle has a second square beside it. As in Step~2 of the proof of Theorem~\ref{thm:rco}, at each corner $v$ of $B$ exactly one of the two boundary edges of $B$ is live by this corner, namely the one at the zone with an angle of $60$ degrees at $v$, and no other boundary edges are live. If an edge is live by both its ends, it is a side of length one, and the triangle beyond it has three squares beside it.
+
+\emph{Words.} Let $B$ have horizontal and vertical sides. To a corner of $B$ we assign the digit $0$ if its live edge is horizontal, and $1$ if it is vertical. The \emph{word} of a finite block consists of the digits of the corners bottom left, bottom right, top right, top left, in this order. A block of size $w\times h$ has $w$ columns and $h$ rows; we write $(x,y)$ for its squares, counted from the bottom left.
+
+\emph{Pieces.} A \emph{piece} is a component of the rolling graph restricted to the squares of one block $B$, and an \emph{exit} of a piece is a roll from it over a live edge. A piece is a belt of $S$ in a full row or column together with the states $E$ to which its $S$ roll, or a single $E$ whose lower edge lies on the boundary of $B$. An exit from $S$ goes over the edge on its $F$ side, an exit from $E$ goes over one of its sides.
+
+\begin{lemma}\label{lem:pieces}
+Every piece of $C$ has an exit. For every block $B$, each square of $B$ is met by a piece of $C$, and over each boundary edge of $B$ that is not live a piece of $C$ rolls onto the triangle beyond it.
+\end{lemma}
+\begin{proof}
+Suppose that a piece of $C$ in $B$ has no exit. A triangle beside $B$ that it reaches has no other square beside it, so from there the only move leads back. So $C$ consists of this piece and of states on such triangles, and it meets no square outside $B$. But there is a second block. If $B$ has a corner, another block has a corner at the same vertex. If $B$ has no corner, it is a strip or a half-plane, since both shapes occur. The zone beyond one of its sides then has a full line as a side, so it is a strip that is infinite in both directions, and beyond its other side lies a second block.
+
+The squares of $B$ are met since $C$ meets every tile. The triangle at a boundary edge that is not live has only this one square beside it. The state of $C$ on it has a move, which leads over this edge.
+\end{proof}
+
+So the pieces with an exit that are possible in $B$ must cover all squares of $B$ and all its boundary edges that are not live. For a finite block this can be tested for each of the $16$ words.
+
+\begin{lemma}\label{lem:words}
+Let $B$ be a finite block of size $w\times h$ with $w\le h$, and let $h\ge3$ or $w=h=2$. Then the size and the word of $B$ are listed in Table~\ref{tab:words}.
+\end{lemma}
+\begin{proof}
+An exit lies at a corner square. The belt in row $i$ has exits only from an $S$ in row $i$ or from an $E$ in row $i-1$ or $i+1$, so $i$ is one of $1,2,h-1,h$, and the piece lies in the first three or in the last three rows. The same holds for columns. A single $E$ with an exit stands on a corner square. So for $w,h\ge7$ no piece with an exit meets the square $(4,4)$.
+
+Let $w\le6$ and $h\ge8$. We compare $w\times h$ with $w\times(h+2)$ by inserting two rows between the rows $4$ and $5$. The belts in rows with an exit and the single $E$ with an exit do not meet the rows $4,\dots,h-3$, and the belts in columns have period $2$ along the column. So the pieces with an exit correspond to each other, with the same exits. The rows $4,\dots,h-3$ are at least two, and the pattern of covered squares and edges in them has period $2$. So the same words are possible for both sizes. It remains to test the sizes with $w\le6$ and $h\le9$, which is a finite computation.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{ll}
+size & words\\\hline
+$1\times3$, $1\times4$, $3\times4$ & 0101, 0110, 1001, 1010\\
+$1\times h$ with $h\ge5$ odd, $3\times5$ & 0101, 1010\\
+$1\times h$ with $h\ge6$ even & 0110, 1001\\
+$2\times2$ & 0000, 0011, 0110, 1001, 1100, 1111\\
+$2\times3$ & 0000, 0001, 0010, 0011, 0100, 0101, 1000, 1010, 1100\\
+$2\times5$ & 0000\\
+$2\times h$ with $h\ge4$ even & 0000, 0011, 1100, 1111\\
+$3\times3$ & 0011, 0101, 0110, 1001, 1010, 1100
+\end{tabular}
+\caption{The sizes $w\times h$ with $w\le h$ and $h\ge3$ or $w=h=2$ and the words for which the pieces with an exit cover all squares and all boundary edges that are not live. For all other such sizes there is no word.}
+\label{tab:words}
+\end{table}
+
+In particular a finite block with a vertical side of length at least $4$ has at most three columns, so that the table applies to it without a quarter turn. Two reflections act on the words: exchanging left and right turns the word $abcd$ into $badc$, and exchanging top and bottom turns it into $dcba$.
+
+\begin{lemma}\label{lem:finite}
+All blocks of $T$ are finite.
+\end{lemma}
+\begin{proof}
+Let $B$ be an infinite block. If it has no corner, it has no live edge, and no piece in it has an exit, against Lemma~\ref{lem:pieces}. So let $B$ have a corner at the bottom left, with squares $(x,y)$, $x,y\ge1$, and let its left side be infinite upwards.
+
+The left edge of $(1,y)$ is not live for $y\ge4$, so a piece of $C$ rolls over it. If it does so from a state $E$, the lower edge of this $E$ is the lower or upper edge of $(1,y)$. So the $E$ belongs to the belt in the row $y-1$ or $y+1$. This row is at least the third, so this belt has no exit, as in the proof of Lemma~\ref{lem:words}, against Lemma~\ref{lem:pieces}. So the piece contains a state $S$ on $(1,y)$ with its $F$ side on the left. This holds for all $y\ge4$. So both belts in column $1$ belong to $C$, and both have an exit.
+
+Suppose that $B$ has at least two columns. Consider the belt in column $1$ whose states $S$ in the even rows have their $F$ side on the left. Its $S$ on $(1,1)$ has its $F$ side on the right, at the square $(2,1)$. Its states $E$ stand on the squares $(2,y)$ with $y$ even, and their sides are the lower and the upper edges of these squares, which lie inside $B$. So the belt has no exit, a contradiction.
+
+So $B$ has one column. The belt whose $S$ on $(1,1)$ has its $F$ side on the left can have an exit only over the left edge of $(1,1)$, and the other belt only over the right edge of $(1,1)$. So both edges are live, and both corners of $B$ have the digit $1$. The zone on the right of $B$ has an infinite side, so it is a strip, infinite upwards. It has $60$ degrees at the corner of $B$, and so $120$ degrees at the other corner of its end. There the block beyond the strip has a corner with the digit $0$. But this block is infinite upwards as well, so by the argument just given its corners have the digit $1$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:neighbour}
+Let $B$ have a right side of length $h\ge2$, with the digits $b$ at the bottom right and $c$ at the top right. The zone on the right of $B$ is a strip, and the block $B'$ beyond the strip has a left side of length $h+1-b-c$, with the digits $1-b$ at the bottom left and $1-c$ at the top left. The same holds with left and right exchanged.
+\end{lemma}
+\begin{proof}
+The zone has a side of length at least $2$, so it is a strip, and this side is one of its long sides. At the bottom it has $60$ degrees at $B$ and $120$ degrees at $B'$ if $b=1$, and the other way round if $b=0$; the same holds at the top with $c$. If both angles at $B$ are $60$ degrees, the long side at $B'$ is shorter by one, if both are $120$ degrees, it is longer by one, and otherwise the two sides have the same length.
+\end{proof}
+
+\subsection{The searches}
+
+The proof uses $30$ finite searches of the kind described in Section~\ref{sec:rows}. The seed is a finite set of tiles. A step adds tiles at a place at the boundary of the patch in all possible ways. A patch is discarded if two tiles overlap, if a free sector is too small for every shape, if two vertices are closer than $1$ (Lemma~\ref{lem:distance}), or if it has a tile without a state from which rolls inside the patch lead to a roll out of it (Lemma~\ref{lem:escape}). In addition each group of searches has its own assumptions, and a patch is discarded if it contradicts them. Blocks are rectangles, so a patch in which a row of $a$ squares and a column of $b$ squares have a square in common already contradicts the assumption that no block contains $a\times b$ squares. If a search ends without a patch left, a tiling $T$ that satisfies the assumptions does not contain the seed. The seed for a block with a given word consists of the squares of the block, the triangles along its sides and all tiles at its corners; the word determines them. By the remark on mirror images it is enough to take one word from each class under the symmetries of the rectangle.
+
+\begin{lemma}\label{lem:gyrosearch}
+\begin{enumerate}
+\item[(i)] $T$ has no block of size $3\times5$, $2\times5$, $2\times6$, $1\times4$, $2\times4$ or $3\times4$. It does not contain five consecutive blocks with two columns and an even number $h\ge8$ of rows that are separated by strips and have the words $0011$, $1100$, $0011$, $1100$, $0011$.
+\item[(ii)] If all blocks of $T$ have sides of length at most $3$, there is no block of size $2\times2$, $3\times3$, $2\times3$ or $1\times3$.
+\item[(iii)] If all blocks of $T$ have the size $1\times1$ or $1\times2$, then no two blocks of size $1\times2$ have a corner at the same vertex, no triangle has three squares beside it, and there is no vertex of type $3^6$.
+\item[(iv)] If all blocks of $T$ have the size $1\times1$ or $1\times2$, no triangle has three squares beside it and there is no vertex of type $3^6$, then no two blocks of size $1\times1$ have a corner at the same vertex.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Table~\ref{tab:gyro} lists the seeds and the sizes of the search trees; all searches end without a patch left. The assumptions are the following. In (i) no block contains $4\times4$ or $3\times6$ squares, which is true by Lemmas~\ref{lem:words} and~\ref{lem:finite}. For the last statement of (i) the seed consists of the upper six rows of the five blocks with the triangles beside them and all tiles at their upper corners. In (ii) no block contains $1\times4$ squares, and for the size $2\times3$ with the word $0101$ the first program also assumes that none contains $3\times3$, which is excluded before. In (iii) and (iv) no block contains $1\times3$ or $2\times2$ squares. Two blocks of size $1\times2$ with a corner at a vertex $v$ give four seeds, since each of them can have its long side at either of its two edges at $v$. For the seed $3^6$ it is also assumed that no triangle has three squares beside it, which is excluded before, and in (iv) the assumptions are those stated.
+\end{proof}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{llrr@{\qquad}llrr}
+seed & word & first & second & seed & word & first & second\\\hline
+\multicolumn{4}{l}{(i)} & \multicolumn{4}{l}{(ii)}\\
+$3\times5$ & 0101 & 471 & 355 & $2\times2$ & 0000 & 303 & 403\\
+$2\times5$ & 0000 & 267 & 215 & $2\times2$ & 0011 & 454 & 449\\
+$2\times6$ & 0000 & 136 & 85 & $3\times3$ & 0011 & 20 & 20\\
+$2\times6$ & 0011 & 207 & 170 & $3\times3$ & 0101 & 1654 & 1470\\
+$2\times6$ & 1111 & 309 & 230 & $2\times3$ & 0000 & 15 & 11\\
+$1\times4$ & 0101 & 522 & 280 & $2\times3$ & 0001 & 15 & 12\\
+$1\times4$ & 0110 & 843 & 711 & $2\times3$ & 0011 & 1132 & 996\\
+$2\times4$ & 0000 & 203 & 288 & $2\times3$ & 0101 & 3535 & 5257\\
+$2\times4$ & 0011 & 414 & 399 & $1\times3$ & 0101 & 2018 & 1910\\
+$2\times4$ & 1111 & 639 & 739 & $1\times3$ & 0110 & 10 & 10\\
+$3\times4$ & 0101 & 540 & 377 & \multicolumn{4}{l}{(iii)}\\
+$3\times4$ & 0110 & 871 & 633 & \multicolumn{2}{l}{two $1\times2$, $(60,120)$ and $(120,60)$} & 260 & 158\\
+\multicolumn{2}{l}{row of five blocks} & 41 & 80 & \multicolumn{2}{l}{two $1\times2$, $(120,120)$} & 5 & 1\\
+\multicolumn{4}{l}{(iv)} & \multicolumn{2}{l}{two $1\times2$, $(60,60)$} & 3 & 1\\
+\multicolumn{2}{l}{two $1\times1$} & 4479 & 3539 & \multicolumn{2}{l}{triangle with three squares} & 33132 & 26774\\
+ & & & & \multicolumn{2}{l}{vertex $3^6$} & 28 & 11
+\end{tabular}
+\caption{Numbers of patches in the $30$ searches for Lemma~\ref{lem:gyrosearch}, for two programs whose searches share no code. The first program searches one word from each class under reflections and, for squares, quarter turns; the second searches all words of Table~\ref{tab:words} for these sizes, and the largest number of the class is listed, and for the row of five blocks the number for the seed of Lemma~\ref{lem:gyrosearch}(i). For two blocks $1\times2$ at a vertex the angles are those of the zones at the vertex on which the long sides of the two blocks lie; the first of these rows stands for two seeds, each with the numbers given.}
+\label{tab:gyro}
+\end{table}
+
+\subsection{Long blocks}
+
+\begin{lemma}\label{lem:short}
+All blocks of $T$ have sides of length at most $3$.
+\end{lemma}
+\begin{proof}
+By Lemmas~\ref{lem:words} and~\ref{lem:gyrosearch}(i) three families remain, which we place with their long side vertical.
+
+\emph{Size $1\times h$ with $h\ge6$ even.} After a reflection the word is $0110$. By Lemma~\ref{lem:neighbour} there is a block to the left with a right side of length $h+1$ and the digit $1$ at both ends of it. Here $h+1\ge7$ is odd, and Table~\ref{tab:words} has no such block.
+
+\emph{Size $2\times h$ with $h\ge8$ even.} For the word $0000$ there is a block to the right with a left side of odd length $h+1\ge9$ and the digit $1$ at both its ends, for the word $1111$ one with a left side of odd length $h-1\ge7$ and the digit $0$ at both its ends. Table~\ref{tab:words} has no such blocks. For the word $0011$ the block to the right has a left side of length $h$ with the digits $1$ at the bottom and $0$ at the top, and Table~\ref{tab:words} leaves only the size $2\times h$ with the word $1100$. In the same way this block is followed by one of size $2\times h$ with the word $0011$, and the same holds to the left. So $T$ contains an infinite row of blocks $2\times h$ with the words $0011$ and $1100$ in turn, against Lemma~\ref{lem:gyrosearch}(i).
+
+\emph{Size $1\times h$ with $h\ge5$ odd.} After a reflection the word is $0101$. The block to the right has a left side of length $h$ with the digits $0$ at the bottom and $1$ at the top. Since $3\times5$ is excluded, Table~\ref{tab:words} leaves only the size $1\times h$ with the word $0101$. The same holds to the left. So $T$ contains blocks $R_i$, $i\in\Z$, all of size $1\times h$ with the word $0101$, and between $R_i$ and $R_{i+1}$ a strip that is a parallelogram. One and the same translation takes each $R_i$ to $R_{i+1}$. So this row is infinite in both directions and separates the plane into an upper and a lower part. Beyond the upper and the lower end of each strip there is a square, so $C$ meets squares in both parts.
+
+\emph{No piece of $R_i$ has an exit at both ends.} The live edges of $R_i$ are the lower edge and the right edge of the lowest square, and the upper edge and the left edge of the highest square. There are two belts in the column. The $S$ in the odd rows, among them the rows $1$ and $h$, have their $F$ side on the left in one belt and on the right in the other. So the first belt has an exit only at the top, over the left edge of the highest square, and the second only at the bottom. A belt in a row lies in two adjacent rows, a single $E$ in one, and $h\ge5$.
+
+\emph{$C$ does not cross the row.} The component $C$ contains a path of rolls from the upper to the lower part. We take a section of it that starts in the upper part, ends in the lower part and lies on tiles of the row in between. A triangle of a strip that is not at its end has only one square beside it, so from it the only move leads back. A triangle at an end has two squares beside it, one outside the row and one in some $R_i$, at a live edge of $R_i$ at the same end. So as long as the section stays in the row, a roll from a square onto a triangle is followed by the roll back to the same state, and the section passes neither from one block $R_i$ to another nor from one piece to another. It enters one piece over a live edge at the top, directly or over the triangle at the end of a strip, and leaves the same piece over a live edge at the bottom. But no piece has exits at both ends. This is a contradiction.
+\end{proof}
+
+\subsection{The end of the proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:gyro}]
+By Lemmas~\ref{lem:short} and~\ref{lem:gyrosearch}(ii) all blocks have the size $1\times1$ or $1\times2$. By Lemma~\ref{lem:gyrosearch}(iii) two blocks of size $1\times2$ never meet at a corner, and no edge is live by both its ends.
+
+\emph{There is no hexagonal zone.} This is contained in Lemma~\ref{lem:gyrosearch}(iii), and it also follows by hand. A block at a side of such a zone has this side, of length one, as a whole side. Let it be the lower side of the block. The zone has $120$ degrees at both ends, so both lower corners of the block have the digit $1$. In a block of size $1\times1$ the left and the right edge would then be live by the lower corners, and both upper corners would have to make the upper edge live, which is impossible. So all six blocks around the zone have the size $1\times2$. But two neighbouring ones have a corner at the same vertex.
+
+\emph{The regions form a square grid.} All blocks are finite, so all zones are finite, and each is a strip with at least two triangles. So blocks and zones have four corners each. Take the regions as the faces of a tessellation $T'$, as in Step~5 of the proof of Theorem~\ref{thm:rco}. All its faces are quadrilaterals and all its vertices have degree $4$. If we give every face the metric of a unit square, the plane becomes a complete simply connected flat surface, that is, a Euclidean plane tiled by unit squares. So the regions correspond to the cells $(i,j)\in\Z^2$ of a square grid. Blocks have only zones beside them and zones only blocks. So we may assume that the cells with $i+j$ even are the blocks.
+
+\emph{The two sizes alternate.} By Lemma~\ref{lem:gyrosearch}(iii) and (iv), of two blocks with a corner at the same vertex one has the size $1\times1$ and the other $1\times2$. These are the blocks in the cells $(i,j)$ and $(i\pm1,j\pm1)$. So the size depends only on the parity of $i$, and we may assume that the blocks of size $1\times2$ are in the cells with $i$ and $j$ even and those of size $1\times1$ in the cells with $i$ and $j$ odd.
+
+\emph{How $C$ passes through a block of size $1\times1$.} Its four corners make four different edges live, so its word is $0101$ or $1010$, and opposite edges are live by opposite corners. Its pieces are single states: an $E$, with exits over two opposite edges, and an $S$, with one exit. A triangle beyond a live edge has exactly two squares beside it. They belong to the two blocks at the corner by which the edge is live. So $C$ passes from one block to another only at a common corner of the two blocks. If it goes from a block of size $1\times2$ in the cell $(i,j)$ to the block of size $1\times1$ in the cell $(i+e,j+f)$, with $e,f=\pm1$, and leaves this one over another edge than the one of its entry, it does so at the opposite corner and arrives at the block of size $1\times2$ in the cell $(i+2e,j+2f)$. The parity of $(i+j)/2$ is the same for the cells $(i,j)$ and $(i+2e,j+2f)$. So it is the same for all blocks of size $1\times2$ that $C$ meets. But the cells $(0,0)$ and $(2,0)$ carry blocks of size $1\times2$ with different parities. So $C$ does not meet every tile, a contradiction.
+\end{proof}
+
+\section{\texorpdfstring{Partial results for $J57$ and $J23$}{Partial results for J57 and J23}}\label{sec:partial}
+
+\subsection{\texorpdfstring{$J57$}{J57}}
+
+$J57$ (triaugmented hexagonal prism) has two hexagons, three squares, and three pyramids on alternate sides of the prism. Around the apex of a pyramid there are four triangles, in turn of kind $\alpha$, which borders a hexagon, and of kind $\beta$, which borders a square. A hexagon has triangles $\alpha$ and squares in turn as neighbours. A square has a hexagon, a triangle $\beta$, a hexagon and a triangle $\beta$ as neighbours in cyclic order. Every tile has the shape of a face, so a tiling on which $J57$ is a plane roller has only triangles, squares and hexagons. In this subsection $T$ is a tiling with tiles of these shapes. Its vertices have one of the ten types $3^6$, $4^4$, $6^3$, $\halfv$, $\snubv$, $3^4.6$, $3^2.6^2$, $3.6.3.6$, $3.4.6.4$ and $3.4^2.6$, since the angles add up to $360$ degrees.
+
+\emph{Colours.} We colour the three apexes of $J57$ grey, and the twelve vertices of the prism black and white in turn along the edges that do not end at an apex. The six rotations of the solid keep the colours. They act freely on the placements on a tile, so there are $2$ states on a square, $2$ on a hexagon and $6$ on a triangle. These are as many as there are ways to colour the corners, black and white in turn on a square or hexagon and with three different colours on a triangle. All these colourings occur, since the solid can be turned on its tile and two triangles with a common edge at an apex carry the three colours in opposite cyclic orders. So a state is determined by the colours of the corners of its tile. A roll keeps the colours of the two ends of the edge.
+
+\emph{Valid rolls.} The edges of the solid at a grey vertex lie between a triangle $\alpha$ and a triangle $\beta$. The other edges join a black and a white vertex, and at each black vertex there are three of them, between a hexagon and a square, a square and a triangle, and a triangle and a hexagon. In cyclic order the faces at a black vertex are a hexagon, a triangle $\alpha$, a triangle $\beta$ and a square. The rotations act transitively on the black vertices, so the sense of this order is the same at all of them. So, seen from inside the solid, as a face on the floor is seen from above, the three edges from a black vertex to white ones have on the left and on the right a triangle and a hexagon, a hexagon and a square, and a square and a triangle, or at all black vertices the other way round. We choose the names black and white so that the first holds. The valid rolls are the following.
+\begin{enumerate}
+\item[(R1)] A roll over an edge with a grey end is valid exactly between two triangles. It keeps the grey corner and exchanges the kinds $\alpha$ and $\beta$.
+\item[(R2)] A roll over an edge from a black to a white corner is valid exactly if the tiles on the left and on the right of it are a triangle and a hexagon, or a hexagon and a square, or a square and a triangle, in this order.
+\end{enumerate}
+We call a side of a tile a \emph{door} to the shape that the next tile must have for the roll to be valid. By (R2) a square state has two opposite sides as doors to hexagons and the other two as doors to triangles. In a hexagon state doors to squares and doors to triangles alternate. In a triangle state we call the grey corner its \emph{apex} and the opposite side its \emph{base}. The base is a door to a hexagon for the kind $\alpha$ and to a square for the kind $\beta$, and the other two sides are doors to triangles.
+
+\begin{lemma}\label{lem:crossed}
+Let $v$ be a vertex of $T$, and choose one state on each tile at $v$. Call an edge at $v$ crossed if a valid roll over it joins the chosen states on its two sides. Then at least two edges at $v$ are not crossed, or all are crossed and $v$ is the apex of six triangles.
+\end{lemma}
+\begin{proof}
+Suppose that at most one edge at $v$ is not crossed. Then the tiles at $v$ form a chain in which neighbours are joined by rolls. So $v$ has the same colour in all chosen states, and every tile at $v$ has a crossed edge at $v$.
+
+If the colour is grey, all tiles at $v$ are triangles by (R1), so there are six of them, with apex $v$. The kind changes over at least five edges. So the first and the last triangle have different kinds and agree in the colours on their common edge, and this edge is crossed as well.
+
+Let the colour be black. We go round $v$ counterclockwise, starting behind the edge that is not crossed, or behind any edge if there is none. An edge at $v$ that leads to a white corner has the tile before it on its right and the tile after it on its left. So by (R2) a hexagon is followed by a triangle, a square by a hexagon and a triangle by a square over such an edge. An edge that leads to a grey corner lies between two triangles. A triangle at $v$ has one edge of each sort at $v$, and squares and hexagons have two edges that lead to white corners. So the tiles at $v$ are a section of the periodic sequence hexagon, triangle, triangle, square, hexagon, triangle, triangle, square, and so on. The angles in one period add up to $330$ degrees. So at most three tiles have at most $270$ degrees, four have $330$, and five or more have at least $390$. The sum $360$ does not occur. For a white vertex the order is reversed, and the argument is the same.
+\end{proof}
+
+\begin{proposition}\label{prop:twostates}
+If a component $C$ of $J57$ meets every tile of $T$, it meets some tile in at least two states.
+\end{proposition}
+\begin{proof}
+Suppose that $C$ has exactly one state on each tile, and let $U$ be the set of the edges of $T$ over which $C$ does not roll. We apply Lemma~\ref{lem:crossed} with the states of $C$. It shows that every vertex is an end of no edge or of at least two edges of $U$. If $U$ were empty, every vertex would be the apex of all its triangles, but a triangle has only one apex. So we can start with an edge of $U$ and go on from both of its ends along edges of $U$ without turning back, and this never stops. If a vertex is reached twice, $U$ contains a simple closed curve. Otherwise it contains a simple path that is infinite in both directions, and both ends of it leave every bounded set, since every bounded set contains finitely many vertices. In both cases the curve separates the plane, and there are tiles on both sides of it. No roll of $C$ crosses it, so $C$ misses a tile, a contradiction.
+\end{proof}
+
+\emph{Labels.} After a rotation and a translation the vertices of $T$ lie in $\Z[\zeta]$ with $\zeta=e^{i\pi/6}$, and all edges have directions $\zeta^k$. We have $\sqrt3=\zeta+\zeta^{-1}$, and $\Z[\zeta]/(\sqrt3)$ is the field $\mathbb{F}_9$ with nine elements. Let $\varphi\colon\Z[\zeta]\to\mathbb{F}_9$ be the quotient map. From $\zeta^4-\zeta^2+1=0$ we get $(\varphi(\zeta^2)+1)^2=0$, so $\varphi(\zeta^2)=-1$, and $\varphi(\zeta^3)=\iota$ with $\iota^2=-1$. So $\varphi(\zeta^k)$ is $\pm1$ for even $k$ and $\pm\iota$ for odd $k$. If a direction is turned by $60$ degrees, its image changes the sign, and if it is turned by $120$ degrees, its image does not change. In $\mathbb{F}_9$ we have $\frac12=-1$.
+
+An edge has class $0$ or $1$ according to the parity of $k$, as in Section~\ref{sec:prelim}. The edges of a triangle or of a hexagon have one class, which we call the class of the tile. If two such tiles share an edge, they have the same class. The centre of a hexagon and the unit normals of all edges lie in $\Z[\zeta]$. For a square with opposite corners $v,v'$ put $m=-(\varphi(v)+\varphi(v'))$. The other two corners give the same value. Twice $m$ is the image of twice the centre of the square.
+
+The \emph{label} of a state is a pair $(\lambda,\sigma)$ with $\lambda\in\mathbb{F}_9$ and $\sigma\in\{0,1\}$.
+\begin{itemize}
+\item For a square, $\lambda=m$, and $\sigma$ is the class of the sides that are doors to hexagons.
+\item For a hexagon with centre $h$ let $\varepsilon=\varphi(n)$, where $n$ is the outward unit normal of a door to a square. The three normals differ by multiples of $120$ degrees, so $\varepsilon$ is well defined, and doors to triangles give $-\varepsilon$. Then $\lambda=\varphi(h)-\varepsilon$, and $\sigma$ is the class of the hexagon.
+\item For a triangle with apex $p$ let $n$ be the unit normal of the base that points away from $p$, and let $\delta=\varphi(n)$ for the kind $\beta$ and $\delta=-\varphi(n)$ for the kind $\alpha$. Then $\lambda=\varphi(p)-\delta$, and $\sigma$ is $1$ minus the class of the triangle.
+\end{itemize}
+
+\begin{lemma}\label{lem:labels}
+Rolls between two triangles, between a triangle and a square, and between a hexagon and a square do not change the label. If a hexagon with centre $h$ rolls onto a triangle with apex $p$, then $\varphi(p)=\varphi(h)$ and $\delta=-\varepsilon$, and both $\lambda$ and $\sigma$ change.
+\end{lemma}
+\begin{proof}
+\emph{Two triangles.} The apex $p$ stays. The normal of the base turns by $60$ degrees, so its image changes the sign, and the kind changes as well. So $\delta$ stays. The two triangles have the same class.
+
+\emph{Hexagon and square.} Let $n$ be the outward normal of the hexagon at the common side, so $\varphi(n)=\varepsilon$. Twice the centre of the square is $2h+(\sqrt3+1)n$. So $2m=2\varphi(h)+\varepsilon$ and $m=\varphi(h)-\varepsilon$. The common side is a door to a hexagon for the square, and its class is that of the hexagon.
+
+\emph{Triangle and square.} The triangle has the kind $\beta$, and twice the centre of the square is $2p+(\sqrt3+1)n$. So $m=\varphi(p)-\varphi(n)=\varphi(p)-\delta$. The common side is a door to a triangle for the square. So the class of its doors to hexagons is $1$ minus the class of the triangle.
+
+\emph{Hexagon and triangle.} The common side has an outward normal $n'$ of the hexagon with $\varphi(n')=-\varepsilon$. Then $p=h+\sqrt3\,n'$, so $\varphi(p)=\varphi(h)$. Seen from $p$ the normal of the base is $-n'$, with the image $\varepsilon$, and the triangle has the kind $\alpha$. So $\delta=-\varepsilon$. The triangle has $\lambda=\varphi(h)+\varepsilon$ and the hexagon $\lambda=\varphi(h)-\varepsilon$. The difference is $2\varepsilon\ne0$. The two tiles have the same class, so $\sigma$ changes.
+\end{proof}
+
+For a component $C$ we call a maximal set of its states on triangles and hexagons that are joined by rolls between such tiles a \emph{cluster}. By Lemma~\ref{lem:labels} the values $\varphi(h)=\varphi(p)$ and $\varepsilon=-\delta$ are the same for all states of a cluster, and all its tiles have the same class. So all squares onto which a cluster rolls from hexagons have the same label, and so have all squares onto which it rolls from triangles.
+
+\begin{proposition}\label{prop:hexagon}
+Let $T$ contain a square, and let a component $C$ of $J57$ meet every tile of $T$. Then $C$ has a state on a hexagon tile $\eta$ from which it rolls over one side to a square and over another side to a triangle $\tau$ that has a triangle $\tau'$ beside it. In particular $\eta$ has a corner of type $3.4^2.6$ and a corner of type $3^2.6^2$ or $3^4.6$.
+\end{proposition}
+\begin{proof}
+We begin with the last sentence. The hexagon $\eta$ has a square beside it and the triangle $\tau$ beside it. So at some corner of $\eta$ exactly one of the two neighbours of $\eta$ is a square. Among the ten types only $3.4^2.6$ is possible there. The triangle $\tau'$ lies at a side of $\tau$ that ends at a corner of $\eta$. At this corner $\eta,\tau,\tau'$ follow each other, so its type is $3^2.6^2$ or $3^4.6$.
+
+Suppose that $C$ has no state as described.
+
+(a) \emph{All states of $C$ on squares have the same label.} Join two of them by a simple path in $C$ and cut it at its states on squares. A square never rolls onto a square. So between two consecutive states $x,y$ on squares the path stays in one cluster. If it enters and leaves the cluster on hexagons, or enters and leaves it on triangles, $x$ and $y$ have the same label. Otherwise we reverse the path if necessary, so that it goes from $x$ to a state on a hexagon $\eta$ and arrives at $y$ from a triangle. The step after $\eta$ does not lead back to $x$ and not to another square, so it leads to a state on a triangle $\tau$ of kind $\alpha$. The base of $\tau$ is a door to a hexagon, so the next step does not lead to the square of $y$. It does not lead back to $\eta$ either, so it leads to a triangle $\tau'$. So $C$ has a state as described, a contradiction.
+
+(b) \emph{No two squares of $T$ share an edge.} Since $C$ meets every square, all squares of $T$ have the same value $m=\lambda$ by (a). The centres of two squares with a common edge differ by some $\zeta^k$, and $\varphi(\zeta^k)\ne0$. In particular no vertex has the type $3.4^2.6$.
+
+(c) \emph{No hexagon of $T$ has a square beside it.} Otherwise all six neighbours of the hexagon are squares, because there is no corner of type $3.4^2.6$. As in the proof of Lemma~\ref{lem:labels}, the square at the side with the outward normal $n$ has $m=\varphi(h)-\varphi(n)$, where $h$ is the centre of the hexagon. But $\varphi(n)$ takes two values, against (b). So all four neighbours of every square are triangles.
+
+(d) Let $\tau_1,\tau_2$ be the triangles at two adjacent sides of a square. They have different classes, and $C$ meets both. As $C$ is connected and contains states on squares, every cluster of $C$ rolls onto a square, by (c) from a triangle. By (a) and Lemma~\ref{lem:labels} this triangle has the class $1-\sigma$, where $\sigma$ belongs to the common label of the squares. So all tiles of all clusters have the class $1-\sigma$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:D}(a)]
+Let a component $C$ meet every tile of $T$. The last statement is Proposition~\ref{prop:twostates}. If $T$ contains a square, the first statement follows from Proposition~\ref{prop:hexagon}, since a corner of type $3.4^2.6$ lies at a triangle, at squares and at a hexagon. It remains to show that $T$ contains a square.
+
+\emph{One shape.} No two hexagons of $J57$ share an edge, so on $6^3$ there is no move. On $3^6$ the solid turns round one vertex and meets six tiles.
+
+\emph{Triangles and hexagons.} Let $T$ consist of triangles and hexagons, and let both occur. The vertices of $T$ and the centres of its hexagons lie in one triangular lattice $\Lambda$ with the unit vectors $u_d=e^{i\pi d/3}$, $d$ modulo $6$. Put $w_d=u_d+u_{d+1}$. Then $w_{d+3}=-w_d$, and since $u_{d+3}=-u_d$ and $u_{d+2}=u_{d+1}-u_d$,
+\[
+w_{d+2}-w_d=u_{d+2}+u_{d+3}-u_d-u_{d+1}=-3u_d\in3\Lambda .
+\]
+The solid leaves a hexagon tile only over the three alternate edges at triangles $\alpha$. Let $h$ be the centre of the tile and let these edges have the outer normals $w_d$ with $d\equiv s$ modulo $2$. Over the edge with normal $w_d$ the solid lands on the triangle beyond it, and the apex lies at $v=h+w_d$. Then it turns round $v$, and the kinds $\alpha$, $\beta$ alternate. It leaves the triangles at $v$ only from a triangle $\alpha$ over the edge opposite $v$, onto a hexagon with centre $h'=v+w_e$. Since $h=v+w_{d+3}$ and both triangles are of kind $\alpha$, $e\equiv d+3$ modulo $2$. So $h'-h=w_e-w_{d+3}\in3\Lambda$. The edges at triangles $\alpha$ of the new hexagon have normals $w_{d'}$ with $d'\equiv e+3\equiv s$. So along a component the parity $s$ is constant, all centres of hexagons lie in one coset $h_0+3\Lambda$, and all vertices round which the solid turns lie in $v_0+3\Lambda$ with $v_0=h_0+w_s$.
+
+Since $C$ meets every tile, all centres of hexagons of $T$ lie in $h_0+3\Lambda$. The nine classes of $\Lambda/3\Lambda$ are $0$, the six classes of the $u_d$, and the classes of $w_0$ and $-w_0$. Put $z=h_0-w_s$. Neither $z$ nor any $z+u_d$ lies in $h_0+3\Lambda$, since $w_s$ is congruent neither to $0$ nor to any $u_d$. So the six triangles of the lattice at $z$ are not covered by hexagons and are tiles of $T$. The component meets such a triangle only while the solid turns round one of its vertices, $z$ or $z+u_d$ for some $d$. But $z\in v_0+3\Lambda$ would give $2w_s\in3\Lambda$, and $z+u_d\in v_0+3\Lambda$ would give $u_d\equiv2w_s\equiv-w_s$. Both are false. So $C$ misses these triangles, a contradiction.
+\end{proof}
+
+\subsection{\texorpdfstring{$J23$}{J23}}
+
+$J23$ is a square cupola on an octagonal antiprism. The kinds of faces are those of $J24$, with one change: up from $E$ there is the top square $A$, whose four neighbours are $E$. So $E$ has the neighbours $A$ up, $F,F$ on the sides and $D$ down. The octagon has only triangles as neighbours.
+
+\begin{proof}[Proof of Theorem \ref{thm:D}(b)]
+Suppose a component $C$ meets every tile of $T$. If $T$ had an octagon, $T$ would be $4.8.8$ by Lemma~\ref{lem:sizes}. There an octagon has no triangle beside it, so it allows no roll. So $T$ consists of triangles and squares. On $3^6$ a component lies in at most two rows, and on $4^4$ it has at most five tiles. So both shapes occur. We use belts, live states and the index as in Section~\ref{sec:index}; there an $E$ is live if a triangle lies on its left or right.
+
+\emph{$C$ contains a state $A$.} Otherwise no $E$ of $C$ can roll up. Then $C$ is also a component of $J24$ on $T$, with the same kinds and directions, since the two solids differ for these kinds only in the face above $E$. This contradicts Theorem~\ref{thm:index}.
+
+\emph{Every $E$ of $C$ has index at least $2$.} Remove the states $A$ from $C$ and consider a part of the rest that contains an $E$. In it every $E$ is entered and left only over its sides and downwards, as for $J24$. If the part has a live state, Lemma~\ref{lem:indexconst} applies, whose proof uses only these rolls, and all $E$ of the part have the same index. If it has no live state, it is a single $E$ or one belt with states of one move, whose $E$ stand in one row of one block, and again they have the same index. Since $C$ is connected and contains an $A$, some $E$ of the part can roll up to an $A$. The square above it belongs to the same block, so the index is at least $2$.
+
+\emph{No block is a single square.} On a block of size $1\times1$ a state $A$ has no move, and a state $E$ has index $1$.
+
+\emph{Every block has a side of length at most $6$.} Blocks are rectangles by Proposition~\ref{prop:regions}. Let a state $A$ of $C$ stand on the square $\sigma$ of the block $B$. One of the four $E$ next to it has a move other than the one back to $A$, since otherwise $C$ would have five tiles. This $E$ has a triangle on its left or right or below it, so its square is at the boundary of $B$. So $\sigma$ lies in the first or second layer of $B$, counted from the boundary. Every $E$ of $C$ has index at least $2$, so an $A$ of $C$ stands on the square above it. Hence every square of $B$ that is met by $C$ lies in one of the first three layers. If both sides of $B$ were at least $7$ or infinite, there would be a square in the fourth layer, which is not met.
+\end{proof}
+
+\section{The computations}\label{sec:comp}
+
+All computations with tilings are exact: vertices are integer vectors in the basis $1,\zeta,\zeta^2,\zeta^3$, and areas are elements of $\mathbb{Q}(\sqrt3)$. Floating-point numbers are used only to find the faces of a solid from the coordinates of its vertices, with a margin far above the rounding error, to order vertices or edges by their distance, for the distance test of Lemma~\ref{lem:distance} in the first program for Proposition~\ref{prop:seed} and the second for Lemma~\ref{lem:pathsearch}, and in a program that moves the solid as a rigid body and only confirms the exact ones. After that a solid is the list of its faces and their neighbours.
+
+\subsection*{Verification}
+
+\emph{Theorem \ref{thm:A}.} The supplementary programs read the tiles and the two periods of each tiling and check the three points of the proof of Theorem~\ref{thm:A}. The tiling for $J45$ and $J46$ has $5$ orbits of vertices and the one for $J55$ has $8$, so they are catalogue tilings if the catalogue is complete; the others were found by computer searches among periodic tilings; this plays no role in the proof. Several programs, each with its own construction of the solids and its own rolling routine, give the same result. One of them works with states up to rotations and translations with lattice offsets, another one moves the solid as a rigid body in space. As controls, a list of tiles in which one tile is moved is rejected, and solids that are not plane rollers on a tiling are reported as such.
+
+\emph{Theorem \ref{thm:B}.} The statements (S1) and (S2) are searches in the finite graph of states of one strip restricted to the rows allowed. They and the base cases were computed with two programs.
+
+\emph{Propositions \ref{prop:uniform} and \ref{prop:seed}, Lemmas \ref{lem:hexseed} and \ref{lem:pathsearch}.} The searches are complete for the following reason. Each step takes a vertex that is not yet surrounded and tries all shapes for one free corner at it, so every tiling that contains the seed follows some branch. A branch is cut only for one of the reasons listed in Section~\ref{sec:rows}, or, in Lemma~\ref{lem:pathsearch}, for the reason stated there, and each of them excludes that the patch lies in a tiling on which the solid is a plane roller. An overlap that is not noticed at a vertex only leaves more patches. So a finite tree without surviving patch is a proof. For each search two programs that share no code agree that no patch survives. The two programs use separately built solids and have their own rules for the order of the steps, so the trees in Table~\ref{tab:nodes} have different sizes. Of the two programs for Proposition~\ref{prop:seed}, the first applies Lemma~\ref{lem:distance} in floating point and discards only distances below $0.99$, the second decides it exactly. The second program for Lemma~\ref{lem:pathsearch} discards only squared distances below $0.999$, the first does not use the lemma. Searches of the same kind, run for solids that are plane rollers on a tiling with the seed, for example the cuboctahedron for the seed $3^6$ and $J45$ for the seed $\snubv$, end with patches left.
+
+\emph{Lemmas \ref{lem:words} and \ref{lem:gyrosearch}.} For Lemma~\ref{lem:words} the programs list all pieces of $w\times h$ and test for each of the $16$ words whether those with an exit cover the squares and the edges that are not live. Two programs that share no code give the same words for all sizes with $w\le7$ and $h\le11$, which contain the sizes needed. The searches for Lemma~\ref{lem:gyrosearch} are complete for the reason given above. The assumptions of each group are proved before it is used, so a patch that contradicts them does not lie in $T$. The first program takes an open edge of the patch and tries a triangle and a square over it, and uses the rule for the rolls of $J39$ in Section~\ref{sec:gyro}, which was compared with the solid built from coordinates. The second program fills a vertex completely in all possible ways and reads the rolls from its own face list of the solid. Both decide Lemma~\ref{lem:distance} in integers. They have their own seeds, and no patch survives in either of them. As a control both programs follow the tiling for $J36$ in Table~\ref{tab:rollers} from each of its $87$ tiles, with the rolls of $J36$, up to the distances $7$ and $5$ from the tile, and never discard the patch of this tiling; with the rolls of $J39$ they discard it from every tile. Under the assumptions of Lemma~\ref{lem:gyrosearch}(iv) the searches from a vertex $\snubv$ alone and from a single block $1\times2$, in the second program with seven of its $14$ words, still have patches at the distances $9$ and $8$, where they were stopped.
+
+\emph{Section \ref{sec:partial}.} The proofs are by hand. A program with exact coordinates in $\mathbb{Q}(\sqrt2,\sqrt3)$ confirms (R1) and (R2) on the solid, Lemma~\ref{lem:crossed} for all choices of states at the ten types of vertices, and Lemma~\ref{lem:labels} for all rolls over an edge in each of the twelve directions and each of the nine classes of positions modulo $\sqrt3$. A second program, which starts from the list of faces and shares no code with the first, confirms the same with positions modulo $3$. Two programs confirm the congruence modulo $3\Lambda$ for tilings by triangles and hexagons.
+
+\begin{proposition}\label{prop:catalogue}
+Assume that the catalogue of \v{C}trn\'act and Kopczy\'nski \cite{CK} contains all tilings of the plane by regular polygons with at most $11$ orbits of vertices. On no such tiling is a solid of Table~1 of \cite{Ba22} other than the snub cube, $J45$, $J46$, $J49$ and $J55$ a plane roller. In particular the tilings for $J18$, $J35$ and $J36$ in Table~\ref{tab:rollers} have more than $11$ orbits of vertices.
+\end{proposition}
+\begin{proof}
+By computation: for each tiling of the catalogue with at most $11$ orbits and each solid the components of the rolling graph are determined modulo the periods, as in the proof of Theorem~\ref{thm:A}.
+\end{proof}
+
+The edge labels in the catalogue file of the tiling $4.8.8$ are inconsistent; we replaced them. The numbers of tilings with $k$ orbits of vertices for $k\le11$ are in \cite{OE}. For the $131$ tilings of \cite{Ba22} two programs reproduce the Tables 2, 3 and 4 there, with $145$, $588$ and $2623$ pairs of a solid and a tiling, without a difference.\footnote{In the data files of \cite{Ba22} the entries $49$ and $50$ among the $3$-uniform tilings are congruent, and one $3$-uniform tiling of the catalogue \cite{CK} is absent, so the list has $130$ different tilings. This does not affect the tables of \cite{Ba22} for the tilings listed.}
+
+\subsection*{Formalization}
+
+{\sloppy Theorem~\ref{thm:A} is formalized in Lean~4 \cite{Lean} with Mathlib \cite{Mathlib} in a combinatorial model, without hypotheses. In the model a solid is a list of faces and a periodic tiling is a list of tile classes; both record which edges are glued, and for a tiling also the offset in $\Z^2$ between the two tiles at an edge. A roll is valid if the next face has as many sides as the neighbouring tile. There is one definition of a plane roller: from some placement, valid rolls lead to every tile class at every offset. Proved are the following statements.
+\begin{itemize}
+\item The eleven solids are plane rollers on the tilings of Table~\ref{tab:rollers}: \texttt{planeRoller\_snubCube}, \texttt{planeRoller\_J45} and \texttt{planeRoller\_J46}, each for both hands, and \texttt{planeRoller\_J18}, \texttt{planeRoller\_J35}, \texttt{planeRoller\_J36}, \texttt{planeRoller\_J49} and \texttt{planeRoller\_J55}.
+\item Neither of $J35$, $J36$ is a plane roller on the tiling given for the other: \texttt{not\_planeRoller\_J35\_T87} and \texttt{not\_planeRoller\_J36\_T132}.
+\item Every face structure and every tile structure used is valid: \texttt{valid\_X}, where \texttt{X} is the name of the structure. For a solid this means that the edges are glued in pairs, the angles at every vertex add up to less than $360$ degrees, and Euler's formula $V+F=E+2$ holds. For a tiling it means that the edges are glued in pairs with opposite offsets, and that around every vertex the tiles close up with offset $0$ and angle sum $360$ degrees.
+\end{itemize}
+Not formalized are the links between the model and the geometry: that a face structure is that of the named solid, that a tile structure is that of an edge-to-edge tiling of the plane by regular polygons, and that the combinatorial roll is the geometric one. Nothing else in this paper is formalized.\par}
+
+\section{Open questions}
+
+\begin{question}
+Is $J57$ a plane roller on a tiling by triangles, squares and hexagons that satisfies the conditions of Theorem~\ref{thm:D}(a)?
+\end{question}
+
+\begin{question}
+Is $J23$ a plane roller on a tiling by triangles and squares that satisfies the conditions of Theorem~\ref{thm:D}(b)?
+\end{question}
+
+\begin{question}
+Is there a proof without a computer search that no tiling on which the rhombicuboctahedron is a plane roller has a vertex of type $3^6$? This is the only computed step in the proofs of Theorems~\ref{thm:rco} and~\ref{thm:maps}.
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude Opus, found the results of this paper. Claude Opus wrote the arguments, the programs and the text, and Claude Fable checked them. The author takes full responsibility for the content of the published article.
+
+\section*{Data availability statement}
+The supplementary material contains the tiles and periods of the tilings of Theorem~\ref{thm:A}, the vertex coordinates and face lists of the solids, the programs that verify Theorem~\ref{thm:A} and the finite parts of Theorem~\ref{thm:B}, the programs for Propositions~\ref{prop:uniform} and~\ref{prop:seed} and Lemmas~\ref{lem:hexseed}, \ref{lem:pathsearch}, \ref{lem:words} and~\ref{lem:gyrosearch}, the programs for Proposition~\ref{prop:catalogue} and for the tables of \cite{Ba22}, the programs that recheck parts of the proofs by hand (the row tilings in Propositions~\ref{prop:rows} and~\ref{prop:seed}, the maps in the proof of Theorem~\ref{thm:maps}, the list of blocks in Step~2 of the proof of Theorem~\ref{thm:index}, the exits of the pieces in the proof of Lemma~\ref{lem:short}, and, for Theorem~\ref{thm:D}(a), the rules (R1) and (R2), Lemmas~\ref{lem:crossed} and~\ref{lem:labels} and the congruence for tilings by triangles and hexagons), the controls that must fail, and the Lean~4 formalization described in Section~\ref{sec:comp}. The catalogue \cite{CK} and the data files of \cite{Ba22} are not included; the programs read them from copies of the sources. A program that reports a plane roller checks the tiling and constructs the component that meets every tile.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{BaT} A.~Baes, \emph{Rolling regular-faced polyhedrons on $k$-uniform tessellations: rolling properties and reachable space}, master's thesis, Universit\'e libre de Bruxelles, 2020--2021, \url{https://akirabaes.com/polyrolly/}.
+
+\bibitem{Ba22} A.~Baes, E.~D. Demaine, M.~L. Demaine, E.~Hartung, S.~Langerman, J.~O'Rourke, R.~Uehara, Y.~Uno, A.~Williams, Rolling polyhedra on tessellations, in: \emph{11th International Conference on Fun with Algorithms (FUN 2022)}, LIPIcs \textbf{226}, 2022, 6:1--6:16, \url{https://doi.org/10.4230/LIPIcs.FUN.2022.6}.
+
+\bibitem{Bu07} K.~Buchin, M.~Buchin, E.~D. Demaine, M.~L. Demaine, D.~El-Khechen, S.~P. Fekete, C.~Knauer, A.~Schulz, P.~Taslakian, On rolling cube puzzles, in: \emph{Proceedings of the 19th Canadian Conference on Computational Geometry (CCCG 2007)}, 2007, 141--144.
+
+\bibitem{CK} M.~\v{C}trn\'act, E.~Kopczy\'nski, \emph{Tessellation Catalog}, 2021, \url{https://github.com/zenorogue/tes-catalog/}, commit \texttt{6772c7c6}.
+
+\bibitem{Lean} L.~de Moura, S.~Ullrich, The Lean 4 theorem prover and programming language, in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{DM07} M.~DeVos, B.~Mohar, An analogue of the Descartes--Euler formula for infinite graphs and Higuchi's conjecture, \emph{Trans. Amer. Math. Soc.} \textbf{359} (2007), no.~7, 3287--3300.
+
+\bibitem{GS77} B.~Gr\"unbaum, G.~C. Shephard, Tilings by regular polygons, \emph{Math. Mag.} \textbf{50} (1977), no.~5, 227--247.
+
+\bibitem{HW98} N.~Hegyv\'ari, G.~Wintsche, The rolling polyhedra, \emph{Publ. Math. Debrecen} \textbf{52} (1998), 43--54.
+
+\bibitem{IC24} M.~Imp\'eror-Clerc, P.~Kalugin, S.~Schenk, W.~Widdra, S.~F\"orster, Higher-dimensional geometrical approach for the characterization of two-dimensional square-triangle-rhombus tilings, \emph{Phys. Rev. B} \textbf{110} (2024), 144106; arXiv:2406.13509.
+
+\bibitem{Jo66} N.~W. Johnson, Convex polyhedra with regular faces, \emph{Canad. J. Math.} \textbf{18} (1966), 169--200.
+
+\bibitem{Ko24} A.~Koga, S.~Sakai, Y.~Matsushita, T.~Ishimasa, Hyperuniform properties of square-triangle tilings, \emph{Phys. Rev. B} \textbf{110} (2024), 094208; arXiv:2409.16509.
+
+\bibitem{LW20} R.~Lyons, G.~White, A stationary planar random graph with singular stationary dual: dyadic lattice graphs, \emph{Probab. Theory Related Fields} \textbf{176} (2020), 1011--1043; arXiv:1807.06165 (numbering of the arXiv version).
+
+\bibitem{Mathlib} The mathlib Community, The Lean mathematical library, in: \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381, \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{MP26} K.~Moore, J.~Pach, On traces of randomly rolling polytopes, preprint, 2026, arXiv:2608.05721.
+
+\bibitem{OE} The On-Line Encyclopedia of Integer Sequences, sequence A068599, \url{https://oeis.org/A068599}.
+
+\end{thebibliography}}
+
+\end{document}
