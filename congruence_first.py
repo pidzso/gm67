@@ -1,5 +1,6 @@
 """congruence_first.py SOLID SHAPES M: orbits of placements (first vertex mod M, direction, dart class) under all rolls onto faces of the given sizes,
-in ANY tiling. An orbit that does not contain every tile position (n, first vertex mod M, direction) is an invariant."""
+in ANY tiling. An orbit that does not contain every tile position (n, first vertex mod M, direction) is an invariant.
+The floor face is not reversed, so this is the mirror image of the solid; J57 is equal to its mirror image."""
 import sys, itertools
 from collections import deque, Counter
 name, shapes, M = sys.argv[1], set(map(int, sys.argv[2])), int(sys.argv[3])

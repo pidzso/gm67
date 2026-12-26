@@ -46,7 +46,9 @@ def solid(name):
     faces = []
     for f, n in sorted(F.items(), key=lambda z: (len(z[0]), z[0])):
         c = tuple(sum(P[i][k] for i in f)/len(f) for k in range(3)); u = sub(P[f[0]], c); v = cross(n, u); L = math.sqrt(dot(n, n))
-        o = sorted(f, key=lambda i: math.atan2(dot(sub(P[i], c), v)/L, dot(sub(P[i], c), u)))
+        # angles from f[0] in [0, 2 pi): the small shift keeps f[0] first and puts the vertex opposite to it at pi whatever
+        # the sign of its rounding error is, so that the numbering of the edges is the same on every machine
+        o = sorted(f, key=lambda i: (math.atan2(dot(sub(P[i], c), v)/L, dot(sub(P[i], c), u)) + 1e-6) % (2*math.pi))
         assert all(abs(math.dist(P[o[i-1]], P[o[i]]) - 1) < 1e-9 and abs(math.dist(P[o[i]], c) - math.sqrt(dot(u, u))) < 1e-9 for i in range(len(o)))
         faces.append(o)
     E = {(f[i], f[(i+1) % len(f)]): (k, i) for k, f in enumerate(faces) for i in range(len(f))}

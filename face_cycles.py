@@ -1,4 +1,4 @@
-# Face cycles used in Sections 4 and 5 (sizes of the neighbours of each face of size 3, 4, 6 in cyclic order, with multiplicity), the hands
+# Face cycles used in Sections 4, 5 and 7 (sizes of the neighbours of each face of size 3, 4, 6 in cyclic order, with multiplicity), the hands
 # of J45 to J48, the solids on 3^6 and 4^4, and J35 on the snub square tiling (every tile class met, but only 7/9 of the tiles).
 from rollers_lib import *
 SS=prod(1,1); print('prod(1,1)',SS.types,len(SS.sizes))

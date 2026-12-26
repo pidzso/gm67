@@ -1,6 +1,7 @@
 """Lemma 8.3 (Table 5), second program: blocks w x h of squares with the words for which pieces with an exit cover all squares and all boundary
 edges that are not live, from the dart classes of the solid (solids_bicupola.py). It also counts the pieces of 1 x h with exits at both ends,
-as used in the proof of Lemma 8.7. usage: python block_words_second.py: all sizes w <= 8, w <= h <= 14"""
+as used in the proof of Lemma 8.7. usage: python block_words_second.py: all sizes w <= 8, w <= h <= 14
+The floor face is not reversed, so the rolls are those of the mirror image of the solid; J39 and J36 are equal to their mirror images."""
 import itertools
 from solids_bicupola import table
 def load(k,gyro):

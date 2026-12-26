@@ -9,6 +9,9 @@ Explicit plane rollers: eleven rolling certificates for eight solids (three of t
 - `gen/tilings.txt`: the tilings as tile lists in exact coordinates, one line each: the tilings of `tilings/theorem_A_tilings.txt`, with T47b its line snub_cube and T47a the mirror image.
 - `gen/model.py`: builds the solids from coordinates, checks the tile lists in exact integers, builds the rolling graph. `gen/generate.py`: the certificates and the Lean files. `gen/mutate.py`: the mutation tests.
 
+- `Rolls.lean`: by hand. Its first part is the text of `gen/prelude.lean`; the rest proves two sentences of Section 2.2 in the model, for every solid and tiling.
+- `HandSteps.lean`: by hand. Arithmetic steps of the proofs by hand, for all values of the parameters. It does not use the model.
+
 Each file imports Mathlib only and compiles on its own.
 
 ## The central definition
@@ -57,6 +60,27 @@ Hands: `snubCube` has the vertices (up to scale) that are the even permutations 
 
 No theorem has a hypothesis.
 
+`Rolls.lean` (general statements about the model):
+
+| Lean name | Paper | Meaning |
+|---|---|---|
+| `Roll.symm` | Section 2.2, "Rolls can be reversed" | on a valid solid and a valid tiling, if `Roll S T p q` then `Roll S T q p`: the roll back over the same edge is valid and leads back |
+| `reach_symm` | Section 2.2 | reachability by valid rolls is symmetric |
+| `reach_all_of_reach` | Section 2.2, definition of a plane roller by a component | if every tile is reached from `p`, it is reached from every placement reached from `p`; so `PlaneRoller S T` says that one component of the rolling graph meets every tile |
+| `PlaneRoller.tile_sides` | Section 2.2, "every tile has the shape of a face of P" | if `PlaneRoller S T`, every tile class has as many sides as some face |
+
+`HandSteps.lean` (statements about natural numbers and integers; the geometry around them is not formalized):
+
+| Lean name | Paper | Meaning |
+|---|---|---|
+| `vertex_pentagon_decagon`, `vertex_octagon`, `vertex_46`, `vertex_412`, `vertex_312`, `vertex_38` | Lemma 2.3 | the numbers of tiles of each size at a vertex, from the angle sum 360: no pentagon and decagon or exactly 5.5.10; no octagon or exactly 4.8.8; the cases of (iii) |
+| `vertex_34` | Proposition 2.4(i) | 6 triangles, or 3 triangles and 2 squares, or 4 squares |
+| `vertex_346` | Section 9.1 | the seven solutions for triangles, squares and hexagons, which give the ten types |
+| `thmB_induction`, `thmB_rows` | Theorem B | the induction from 6 <= b <= 24 with the step from b >= 11 to b + 7; the rows r, ..., r + 11 exist |
+| `step2_index_ge_3`, `step2_index_2`, `step2_index_1`, `step2_examples` | Theorem 7.1, Step 2 | with the condition `Met` of the paper for a square to be met: no finite block for t >= 3; for t = 2 the blocks with an odd side are 1 x 2, 2 x 3, 2 x 5; for t = 1 the blocks are 1 x 1, 1 x 2, 2 x 2 or 1 x q with q even. For all q, where `index_blocks.py` goes to 60. The step that excludes 1 x q with q >= 4 for t = 1, and infinite blocks, are not formalized |
+| `section_ne_360` | Lemma 9.1 | no section of the periodic sequence hexagon, triangle, triangle, square has angle sum 360 |
+| `lattice_identities`, `centre_step`, `nine_classes`, `missed_triangles` | Theorem D(a), tilings by triangles and hexagons | the identities for `u`, `w`, the displayed formula, the nine classes modulo 3, and the congruences of the last step |
+
 ## Not formalized
 
 - That the face structure is that of the named solid. It is computed from coordinates in floating point (`gen/model.py`: convex hull, unit edges, regular faces). `Solid.Valid` proves that the faces glue to a sphere with convex vertices.
@@ -78,10 +102,12 @@ Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. In a Lake 
 | `J49.lean` | `planeRoller_of_check`, `valid_J49`, `valid_T69`, `planeRoller_J49` |
 | `J55.lean` | `planeRoller_of_check`, `valid_J55`, `valid_T29`, `planeRoller_J55` |
 | `SnubCube.lean` | `planeRoller_of_check`, `valid_snubCube`, `valid_snubCubem`, `snubCubem_eq`, `valid_T47a`, `valid_T47b`, `planeRoller_snubCube` |
+| `Rolls.lean` | `Roll.symm`, `reach_symm`, `reach_all_of_reach`, `PlaneRoller.tile_sides` |
+| `HandSteps.lean` | `vertex_pentagon_decagon`, `vertex_octagon`, `vertex_46`, `vertex_412`, `vertex_312`, `vertex_38`, `vertex_34`, `vertex_346`, `thmB_induction`, `thmB_rows`, `step2_index_ge_3`, `step2_index_2`, `step2_index_1`, `step2_examples`, `section_ne_360`, `lattice_identities`, `centre_step`, `nine_classes`, `missed_triangles` |
 
-The axioms are `[propext, Classical.choice, Quot.sound]` for the names that begin with `planeRoller_`, `[propext]` for `J45m_eq`, `J46m_eq` and `snubCubem_eq`, and `[propext, Quot.sound]` for all others.
+The axioms are `[propext, Classical.choice, Quot.sound]` for the names that begin with `planeRoller_`, `[propext]` for `J45m_eq`, `J46m_eq` and `snubCubem_eq`, and `[propext, Quot.sound]` for all others in the eight files of the solids. In `Rolls.lean` they are `[propext]` for `PlaneRoller.tile_sides` and `[propext, Quot.sound]` for the other three. In `HandSteps.lean` every list is a part of `[propext, Classical.choice, Quot.sound]`.
 
-To write the files again: `python R/gm67/gen/generate.py`. It prints one line for each solid on a tiling, among them `J18 J18 T347 start (0, 0, 0) lattice (1, 0, 1) loops [66, 66, 58, 58] tour 1019` and `J36 J35 T87 no roller, missed classes named [6, 11]`, and the eight files come out unchanged. Mutation tests: `python R/gm67/gen/mutate.py`.
+To write the files again: `python R/gm67/gen/generate.py`. It prints one line for each solid on a tiling, among them `J18 J18 T347 start (0, 0, 1) lattice (1, 0, 1) loops [66, 66, 58, 58] tour 999` and `J36 J35 T87 no roller, missed classes named [6, 11]`, and the eight files come out unchanged; this was checked on linux/arm64 and linux/amd64 with Python 3.14.11. Mutation tests: `python R/gm67/gen/mutate.py`.
 
 Run times (laptop, low priority, one compile at a time, other programs running): J45 73 s, J46 76 s, SnubCube 105 s, J55 73 s, J49 81 s, J36 143 s, J35 169 s, J18 223 s.
 

@@ -45,9 +45,26 @@ func short(p P) bool {
 		return A*A > 3*B*B
 	}
 }
+
+// The conversions float64(...) round each product before it is added: without them the compiler
+// may join a product and a sum into one operation on some processors (arm64, not amd64), which
+// changes the last digit, the order of vertices at equal distance, and so the numbers of nodes.
 func xy(p P) (float64, float64) {
 	s := math.Sqrt(3) / 2
-	return float64(p[0]) + s*float64(p[1]) + 0.5*float64(p[2]), 0.5*float64(p[1]) + s*float64(p[2]) + float64(p[3])
+	return float64(p[0]) + float64(s*float64(p[1])) + float64(0.5*float64(p[2])), float64(0.5*float64(p[1])) + float64(s*float64(p[2])) + float64(p[3])
+}
+
+// hypot is math.Hypot written out with the same rounding on every processor.
+func hypot(p, q float64) float64 {
+	p, q = math.Abs(p), math.Abs(q)
+	if p < q {
+		p, q = q, p
+	}
+	if p == 0 {
+		return 0
+	}
+	q = q / p
+	return float64(p * math.Sqrt(1+float64(q*q)))
 }
 
 type Vert struct {
@@ -395,7 +412,7 @@ type cand struct {
 
 func dist(v int16) float64 {
 	x, y := xy(vs[v].p)
-	return math.Hypot(x-cx, y-cy)
+	return hypot(x-cx, y-cy)
 }
 
 const LOOK = 14

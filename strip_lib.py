@@ -175,7 +175,7 @@ def coords():
     P['J7']=P['prism']+[(0,0,1+math.sqrt(1-rad(3)**2))]
     P['J9']=ring(5,rad(5),0,0)+ring(5,rad(5),1,0)+[(0,0,1+math.sqrt(1-rad(5)**2))]
     P['cubo']=[p for a in(1,-1) for b in(1,-1) for p in[(a/2**.5,b/2**.5,0),(a/2**.5,0,b/2**.5),(0,a/2**.5,b/2**.5)]]
-    # snub cube: even permutations of (1,1/t,t) with even number of minus signs... (standard: even perms & even # of plus signs, odd perms & odd #)
+    # 'snub': even permutations of (+-1,+-1/t,+-t) with an even number of plus signs, odd permutations with an odd number: the mirror image of the hand H of Section 2.1; 'snub_m' in solids() is H
     t=1.0
     for _ in range(200): t=(t*t+t+1)**(1/3)
     pts=[]

@@ -34,6 +34,7 @@ def check(n,kind):
         elif len(f)==3: typ[k]=('T',next(i for i,j in enumerate(nt) if abs(sum(P[v][2] for v in fs[j]))<1e-6))
         else: typ[k]=('S',next(i for i,j in enumerate(nt) if len(fs[j])==3))
     # position: solid edge j of the face lies on tile edge (j+t) mod n ; code of a state
+    # (the floor face is not reversed, so this is the mirror image of the solid; J39 and J36 are equal to their mirror images)
     def code(k,t):
         a,i=typ[k];m=len(fs[k])
         if a=='A': return (3,3) if m==3 else None

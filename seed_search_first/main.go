@@ -3,9 +3,9 @@
 // there is a label k (component of the abstract orientation graph, orientation coset) such that every tile of the patch has a
 // state with label k whose component inside the patch can leave the patch over an edge with no tile yet.
 // Exhaustion proves: no plane roller on any tiling containing the seed. Exact integer geometry in Z[zeta_12]; floats only choose
-// the growth order and test vertex distance < 1 (rejects only if distance < 0.99; the values are discrete and >= 1 or <= 0.52).
+// the growth order and test vertex distance < 1 (rejects only if the computed squared distance is below 0.98).
 // usage: go run -C seed_search_first . SOLIDS.json "solid,solid,..." shapes(e.g. 34) seed maxR maxNodes [dump]
-// seeds: v33434, v3464, v3446, h (hexagon), v3366 ..., i.e. any cyclic vertex type written as shapes
+// seeds: v33434, v333333, v6 (one hexagon), ...: the tiles round the origin, counterclockwise, written as shapes
 package main
 
 import (
